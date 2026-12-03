@@ -41,6 +41,7 @@ More background on how I think about this work: [Portfolio](https://stephaniedla
 | [Moving a Server-to-Server Integration from Refresh Tokens to Client Credentials](docs/23-refresh-token-to-client-credentials-cutover.md) | The cutover order of operations: enable and test the flow, keep credentials out of the URL, revoke old tokens, sort each user's authorized apps, and rotate the secret last. |
 | [Mapping Lifecycle Statuses Across a Sync](docs/24-mapping-lifecycle-statuses-across-a-sync.md) | Mapping CRM status values into a downstream system so every change arrives, every arrival is understood, and corrections never strand records. |
 | [Protecting a Packaged Integration from Client Configuration Drift](docs/25-client-configuration-drift-in-packaged-orgs.md) | When a client's own admin change breaks a package: reading the error, sizing damage after an irreversible step, fixing in place, sweeping the fleet, and a protected configuration register with clear ownership. |
+| [Explaining OAuth Flows to a Non-Technical Audience](docs/26-oauth-flows-plain-english.md) | A plain-language diagram for the two OAuth flows a person actually sees, and why the run-as user behind Client Credentials needs the same scoping discipline as everything else. |
 
 ## Templates
 

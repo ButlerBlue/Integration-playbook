@@ -1,0 +1,93 @@
+<svg viewBox="0 0 900 410" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2E844A"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="900" height="410" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="450" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#16325C">How a Person Signs Into a Connected App</text>
+  <text x="450" y="50" text-anchor="middle" font-size="13" fill="#5C6670">The two OAuth flows an everyday user actually experiences</text>
+
+  <!-- Row 1 header -->
+  <text x="450" y="80" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="1" fill="#0176D3">FIRST TIME: AUTHORIZATION CODE FLOW</text>
+
+  <!-- Row 1 arrows -->
+  <line x1="160" y1="140" x2="300" y2="140" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="380" y1="140" x2="520" y2="140" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="600" y1="140" x2="740" y2="140" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Row 1, Box A: Person -->
+  <circle cx="120" cy="140" r="35" fill="#EAF5FF" stroke="#0176D3" stroke-width="2"/>
+  <circle cx="120" cy="128" r="9" fill="none" stroke="#0176D3" stroke-width="2.5"/>
+  <path d="M104,162 C104,148 111,140 120,140 C129,140 136,148 136,162" fill="none" stroke="#0176D3" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="120" y="198" text-anchor="middle" font-size="15" font-weight="700" fill="#16325C">You open the app</text>
+  <text x="120" y="217" text-anchor="middle" font-size="11.5" font-style="italic" fill="#5C6670">A mobile app or add-on</text>
+
+  <!-- Row 1, Box B: Shield + check (log in and approve) -->
+  <circle cx="340" cy="140" r="35" fill="#EAF5FF" stroke="#0176D3" stroke-width="2"/>
+  <path d="M340,116 L357,123 L357,143 C357,155 350,162 340,165 C330,162 323,155 323,143 L323,123 Z" fill="none" stroke="#0176D3" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M331,140 L337,147 L350,131" fill="none" stroke="#0176D3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="340" y="198" text-anchor="middle" font-size="15" font-weight="700" fill="#16325C">You log in &amp; approve</text>
+  <text x="340" y="217" text-anchor="middle" font-size="11.5" font-style="italic" fill="#5C6670">Your own Salesforce login</text>
+
+  <!-- Row 1, Box C: Token (ticket / barcode) -->
+  <circle cx="560" cy="140" r="35" fill="#EAF5FF" stroke="#0176D3" stroke-width="2"/>
+  <rect x="538" y="128" width="44" height="24" rx="6" fill="none" stroke="#0176D3" stroke-width="2.5"/>
+  <line x1="546" y1="133" x2="546" y2="147" stroke="#0176D3" stroke-width="2.2"/>
+  <line x1="554" y1="133" x2="554" y2="147" stroke="#0176D3" stroke-width="2.2"/>
+  <line x1="563" y1="136" x2="563" y2="144" stroke="#0176D3" stroke-width="2.2"/>
+  <line x1="571" y1="133" x2="571" y2="147" stroke="#0176D3" stroke-width="2.2"/>
+  <line x1="579" y1="136" x2="579" y2="144" stroke="#0176D3" stroke-width="2.2"/>
+  <text x="560" y="198" text-anchor="middle" font-size="15" font-weight="700" fill="#16325C">Salesforce issues a token</text>
+  <text x="560" y="217" text-anchor="middle" font-size="11.5" font-style="italic" fill="#5C6670">Never your password</text>
+
+  <!-- Row 1, Box D: App window + success -->
+  <circle cx="780" cy="140" r="35" fill="#EAF5FF" stroke="#0176D3" stroke-width="2"/>
+  <rect x="762" y="120" width="36" height="36" rx="6" fill="none" stroke="#0176D3" stroke-width="2.5"/>
+  <line x1="762" y1="131" x2="798" y2="131" stroke="#0176D3" stroke-width="2"/>
+  <circle cx="768" cy="125.5" r="1.5" fill="#0176D3"/>
+  <circle cx="774" cy="125.5" r="1.5" fill="#0176D3"/>
+  <circle cx="796" cy="158" r="10" fill="#2E844A"/>
+  <path d="M791,158 L795,162 L802,153" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="780" y="198" text-anchor="middle" font-size="15" font-weight="700" fill="#16325C">The app gets to work</text>
+  <text x="780" y="217" text-anchor="middle" font-size="11.5" font-style="italic" fill="#5C6670">Only what you approved</text>
+
+  <!-- Divider -->
+  <line x1="40" y1="234" x2="860" y2="234" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Row 2 header -->
+  <text x="450" y="252" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="1" fill="#2E844A">AFTER THAT: REFRESH TOKEN FLOW</text>
+
+  <!-- Row 2 arrows -->
+  <line x1="270" y1="305" x2="410" y2="305" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="490" y1="305" x2="630" y2="305" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Row 2, Box E: Clock -->
+  <circle cx="230" cy="305" r="35" fill="#EAF8F0" stroke="#2E844A" stroke-width="2"/>
+  <circle cx="230" cy="305" r="18" fill="none" stroke="#2E844A" stroke-width="2.5"/>
+  <line x1="230" y1="305" x2="230" y2="293" stroke="#2E844A" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="230" y1="305" x2="241" y2="311" stroke="#2E844A" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="230" cy="305" r="1.8" fill="#2E844A"/>
+  <text x="230" y="363" text-anchor="middle" font-size="15" font-weight="700" fill="#16325C">Your token times out</text>
+  <text x="230" y="382" text-anchor="middle" font-size="11.5" font-style="italic" fill="#5C6670">Quietly, in the background</text>
+
+  <!-- Row 2, Box F: Refresh loop -->
+  <circle cx="450" cy="305" r="35" fill="#EAF8F0" stroke="#2E844A" stroke-width="2"/>
+  <path d="M450,289 A16,16 0 1 1 434,312" fill="none" stroke="#2E844A" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrowGreen)"/>
+  <path d="M450,321 A16,16 0 1 1 466,298" fill="none" stroke="#2E844A" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrowGreen)"/>
+  <text x="450" y="363" text-anchor="middle" font-size="15" font-weight="700" fill="#16325C">The app asks for a new one</text>
+  <text x="450" y="382" text-anchor="middle" font-size="11.5" font-style="italic" fill="#5C6670">Using a refresh token</text>
+
+  <!-- Row 2, Box G: Shield + check (stays signed in) -->
+  <circle cx="670" cy="305" r="35" fill="#EAF8F0" stroke="#2E844A" stroke-width="2"/>
+  <path d="M670,281 L687,288 L687,308 C687,320 680,327 670,330 C660,327 653,320 653,308 L653,288 Z" fill="none" stroke="#2E844A" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M661,305 L667,312 L680,296" fill="none" stroke="#2E844A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="670" y="363" text-anchor="middle" font-size="15" font-weight="700" fill="#16325C">You stay signed in</text>
+  <text x="670" y="382" text-anchor="middle" font-size="11.5" font-style="italic" fill="#5C6670">No login screen appears</text>
+</svg>
