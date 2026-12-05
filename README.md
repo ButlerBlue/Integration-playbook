@@ -42,6 +42,8 @@ More background on how I think about this work: [Portfolio](https://stephaniedla
 | [Mapping Lifecycle Statuses Across a Sync](docs/24-mapping-lifecycle-statuses-across-a-sync.md) | Mapping CRM status values into a downstream system so every change arrives, every arrival is understood, and corrections never strand records. |
 | [Protecting a Packaged Integration from Client Configuration Drift](docs/25-client-configuration-drift-in-packaged-orgs.md) | When a client's own admin change breaks a package: reading the error, sizing damage after an irreversible step, fixing in place, sweeping the fleet, and a protected configuration register with clear ownership. |
 | [Explaining OAuth Flows to a Non-Technical Audience](docs/26-oauth-flows-plain-english.md) | A plain-language diagram for the two OAuth flows a person actually sees, and why the run-as user behind Client Credentials needs the same scoping discipline as everything else. |
+| [Sequencing Several Integrations onto an Org During a Data Migration](docs/27-sequencing-integrations-around-a-data-migration.md) | Bringing multiple vendor integrations and an internal sync live on one org while a data migration is still finishing: protecting record keys, sharing one API allowance on purpose, and who flips each switch. |
+| [AI Vendor Readiness Assessment](docs/28-ai-vendor-readiness-assessment.md) | Five gates a standard vendor security review doesn't ask about: data and training use, identity and access scope, agentic action and output governance, vendor accountability, and organizational readiness. |
 
 ## Templates
 
@@ -54,6 +56,7 @@ Fill-in documents that put the playbook into practice.
 | [Defect Escalation Brief](templates/defect-escalation-brief.md) | Reporting an integration defect so it gets prioritized on the first read: traced case, confirmed cases, exposure, and numbered questions for the product owner. |
 | [Weekly Integration Status Report](templates/weekly-integration-status-report.md) | A weekly upward update built to be forwarded unedited: outcomes, decisions made, and open items measured against their dates. |
 | [Vendor Change Authorization](templates/vendor-change-authorization.md) | Recording a vendor's configuration change or sandbox refresh request: who decided, the before and after values, the reversal plan, and independent confirmation. |
+| [AI Vendor Readiness Assessment](templates/ai-vendor-readiness-assessment.md) | The fill-in version of the five-gate framework: run it against one AI vendor or feature at a time, ending in a Clear, Conditional, or Blocked disposition. |
 
 ## Claude Skills
 
