@@ -44,6 +44,7 @@ More background on how I think about this work: [Portfolio](https://stephaniedla
 | [Explaining OAuth Flows to a Non-Technical Audience](docs/26-oauth-flows-plain-english.md) | A plain-language diagram for the two OAuth flows a person actually sees, and why the run-as user behind Client Credentials needs the same scoping discipline as everything else. |
 | [Sequencing Several Integrations onto an Org During a Data Migration](docs/27-sequencing-integrations-around-a-data-migration.md) | Bringing multiple vendor integrations and an internal sync live on one org while a data migration is still finishing: protecting record keys, sharing one API allowance on purpose, and who flips each switch. |
 | [AI Vendor Readiness Assessment](docs/28-ai-vendor-readiness-assessment.md) | Five gates a standard vendor security review doesn't ask about: data and training use, identity and access scope, agentic action and output governance, vendor accountability, and organizational readiness. |
+| [Cryptographic Agility in an Integration Fleet](docs/29-cryptographic-agility-in-an-integration-fleet.md) | Swapping a signing, algorithm or credential mechanism when the signer and the verifier belong to different teams: the dependency inventory, the compatibility window, why the verifier always moves first, four test scenarios including safe rejection and rehearsed rollback, and what to watch. Mechanism-agnostic, including post-quantum. |
 
 ## Templates
 
