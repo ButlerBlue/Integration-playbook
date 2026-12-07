@@ -44,6 +44,7 @@ More background on how I think about this work: [Portfolio](https://stephaniedla
 | [Explaining OAuth Flows to a Non-Technical Audience](docs/26-oauth-flows-plain-english.md) | A plain-language diagram for the two OAuth flows a person actually sees, and why the run-as user behind Client Credentials needs the same scoping discipline as everything else. |
 | [Sequencing Several Integrations onto an Org During a Data Migration](docs/27-sequencing-integrations-around-a-data-migration.md) | Bringing multiple vendor integrations and an internal sync live on one org while a data migration is still finishing: protecting record keys, sharing one API allowance on purpose, and who flips each switch. |
 | [AI Vendor Readiness Assessment](docs/28-ai-vendor-readiness-assessment.md) | Five gates a standard vendor security review doesn't ask about: data and training use, identity and access scope, agentic action and output governance, vendor accountability, and organizational readiness. |
+| [Cryptographic Agility and Security Readiness](docs/29-cryptographic-agility-and-security-readiness.md) | The layer underneath every OAuth flow in this playbook: TLS and certificates, authentication vs. authorization, OAuth 2.0, OIDC, digital signatures, crypto agility, post-quantum cryptography, secrets management, and trust boundaries, plus an eight-scenario failure library and a seven-phase migration framework. |
 
 ## Templates
 
@@ -57,6 +58,7 @@ Fill-in documents that put the playbook into practice.
 | [Weekly Integration Status Report](templates/weekly-integration-status-report.md) | A weekly upward update built to be forwarded unedited: outcomes, decisions made, and open items measured against their dates. |
 | [Vendor Change Authorization](templates/vendor-change-authorization.md) | Recording a vendor's configuration change or sandbox refresh request: who decided, the before and after values, the reversal plan, and independent confirmation. |
 | [AI Vendor Readiness Assessment](templates/ai-vendor-readiness-assessment.md) | The fill-in version of the five-gate framework: run it against one AI vendor or feature at a time, ending in a Clear, Conditional, or Blocked disposition. |
+| [Security Dependency Inventory](templates/security-dependency-inventory.md) | One row per connection: trust zone, dependency type, crypto agility, rotation process, known consumers, and owner, so a platform's deprecation notice is answerable in minutes. |
 
 ## Claude Skills
 
