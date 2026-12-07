@@ -39,12 +39,12 @@
   <text x="440" y="124" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16325C">Identity Provider</text>
   <text x="440" y="140" text-anchor="middle" font-size="10.5" font-style="italic" fill="#5C6670">Issues and signs every token</text>
 
-  <!-- Node: CRM / Membership Platform -->
+  <!-- Node: CRM / Customer Platform -->
   <rect x="266" y="232" width="176" height="68" rx="8" fill="#FFFFFF" stroke="#16325C" stroke-width="2.2"/>
   <ellipse cx="292" cy="254" rx="11" ry="5" fill="none" stroke="#16325C" stroke-width="2"/>
   <path d="M281,254 L281,268 C281,271 286,273 292,273 C298,273 303,271 303,268 L303,254" fill="none" stroke="#16325C" stroke-width="2"/>
   <line x1="281" y1="261" x2="303" y2="261" stroke="#16325C" stroke-width="1.6"/>
-  <text x="354" y="258" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16325C">CRM / Membership</text>
+  <text x="354" y="258" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16325C">CRM / Customer</text>
   <text x="354" y="273" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16325C">Platform</text>
   <text x="354" y="289" text-anchor="middle" font-size="10.5" font-style="italic" fill="#5C6670">System of record</text>
 
@@ -104,5 +104,5 @@
   <line x1="56" y1="398" x2="86" y2="398" stroke="#94A3B8" stroke-width="2" marker-end="url(#archArrow)"/>
   <text x="92" y="401" font-size="10.5" fill="#5C6670">Same-zone or inbound trust flow</text>
   <line x1="330" y1="398" x2="360" y2="398" stroke="#B45309" stroke-width="2.2" marker-end="url(#archArrowAmber)"/>
-  <text x="366" y="401" font-size="10.5" fill="#9A3412">Crosses into the external zone — highest-scrutiny arrows</text>
+  <text x="366" y="401" font-size="10.5" fill="#9A3412">Crosses into the external zone: highest-scrutiny arrows</text>
 </svg>
