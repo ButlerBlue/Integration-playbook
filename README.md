@@ -19,7 +19,7 @@ More background on how I think about this work: [Portfolio](https://stephaniedla
 - **Planning a migration or a multi-integration launch?** Use [Pre-Load Checks for a Historical Data Load](docs/11-runbook-historical-data-load.md) and [Sequencing Several Integrations onto an Org During a Data Migration](docs/27-sequencing-integrations-around-a-data-migration.md), paired with the [Multi-Integration Launch Plan](templates/multi-integration-launch-plan.md) template.
 - **Investigating a failure?** Open the runbook index below, grouped under *Operate and troubleshoot*.
 - **Retiring or changing an auth pattern?** Start with [Retiring the OAuth Implicit Flow](docs/12-retiring-oauth-implicit-flow.md) or [Moving from Refresh Tokens to Client Credentials](docs/23-refresh-token-to-client-credentials-cutover.md).
-- **Evaluating this as technical work, not just writing?** The architecture decisions, a runnable synthetic lab, and test evidence are in progress; this README will link them once they exist, not before.
+- **Evaluating this as technical work, not just writing?** See the [Reliable Integration Lab](examples/reliable-integration-lab/): a runnable, fictional sync engine with its design decisions recorded as ADRs and a real (not fabricated) test run and reconciliation report.
 
 Every guide below is organized by where it sits in an integration's life, from first request to retirement. The full list stays in one flat table underneath so nothing here breaks an existing link.
 
@@ -82,6 +82,14 @@ Fill-in documents that put the playbook into practice.
 | [Multi-Integration Launch Plan](templates/multi-integration-launch-plan.md) | Bringing several integrations live on one client org, especially while a data migration is still finishing: gates, order, credentials, and handoffs in one place. |
 | [AI Vendor Readiness Assessment](templates/ai-vendor-readiness-assessment.md) | The fill-in version of the five-gate framework: run it against one AI vendor or feature at a time, ending in a Clear, Conditional, or Blocked disposition. |
 | [Security Dependency Inventory](templates/security-dependency-inventory.md) | One row per connection: trust zone, dependency type, crypto agility, rotation process, known consumers, and owner, so a platform's deprecation notice is answerable in minutes. |
+
+## Technical Lab
+
+A runnable demonstration, not just prose guidance, of the patterns this playbook argues for.
+
+| | |
+|---|---|
+| [Reliable Integration Lab](examples/reliable-integration-lab/) | A fictional CRM-to-billing sync in Python and SQLite: stable-identity matching, idempotent cursor-based sync with an overlap window, bounded retry vs. immediate quarantine on permanent failure, and full-table reconciliation for drift incremental sync can't see. Includes a 20-test pytest suite (real output recorded, not asserted), three ADRs, a data-flow and sequence diagram, and a real sample reconciliation report. |
 
 ## Claude Skills
 

@@ -1,0 +1,20 @@
+[project]
+name = "integration-lab"
+version = "1.0.0"
+description = "Reliable Integration Lab: a fictional, runnable demonstration of identity matching, idempotent sync, and reconciliation."
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

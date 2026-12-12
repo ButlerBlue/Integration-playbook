@@ -1,0 +1,54 @@
+<svg viewBox="0 0 980 460" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, 'Times New Roman', serif">
+  <title>Reliable Integration Lab — system context</title>
+  <desc>A fictional membership CRM feeds member records into the Reliable Integration Lab's sync engine, which maps and upserts them into a fictional downstream billing system. A separate reconciliation pass compares both systems directly. Records the sync engine cannot safely handle go to a quarantine an operator reviews.</desc>
+  <rect width="980" height="460" fill="#FFFFFF"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4A4A4A"/>
+    </marker>
+  </defs>
+
+  <!-- CRM -->
+  <rect x="30" y="170" width="200" height="110" rx="10" fill="#EAF2FB" stroke="#2C5C8F" stroke-width="2"/>
+  <text x="130" y="215" text-anchor="middle" font-size="18" font-weight="bold" fill="#17324D">Fictional</text>
+  <text x="130" y="238" text-anchor="middle" font-size="18" font-weight="bold" fill="#17324D">Membership CRM</text>
+  <text x="130" y="262" text-anchor="middle" font-size="12" fill="#45617A">source of truth</text>
+
+  <!-- Sync engine -->
+  <rect x="390" y="60" width="220" height="130" rx="10" fill="#FCEFE0" stroke="#B5651D" stroke-width="2"/>
+  <text x="500" y="100" text-anchor="middle" font-size="18" font-weight="bold" fill="#7A3E0E">Sync Engine</text>
+  <text x="500" y="124" text-anchor="middle" font-size="12" fill="#8A5A2A">cursor + overlap window</text>
+  <text x="500" y="144" text-anchor="middle" font-size="12" fill="#8A5A2A">identity · mapping</text>
+  <text x="500" y="164" text-anchor="middle" font-size="12" fill="#8A5A2A">retry · quarantine</text>
+
+  <!-- Reconciliation -->
+  <rect x="390" y="270" width="220" height="110" rx="10" fill="#FCEFE0" stroke="#B5651D" stroke-width="2"/>
+  <text x="500" y="310" text-anchor="middle" font-size="18" font-weight="bold" fill="#7A3E0E">Reconciliation</text>
+  <text x="500" y="334" text-anchor="middle" font-size="12" fill="#8A5A2A">full-table comparison</text>
+  <text x="500" y="354" text-anchor="middle" font-size="12" fill="#8A5A2A">catches silent drift</text>
+
+  <!-- Downstream -->
+  <rect x="750" y="170" width="200" height="110" rx="10" fill="#EAF2FB" stroke="#2C5C8F" stroke-width="2"/>
+  <text x="850" y="215" text-anchor="middle" font-size="18" font-weight="bold" fill="#17324D">Fictional</text>
+  <text x="850" y="238" text-anchor="middle" font-size="18" font-weight="bold" fill="#17324D">Billing System</text>
+  <text x="850" y="262" text-anchor="middle" font-size="12" fill="#45617A">downstream of record</text>
+
+  <!-- Quarantine + operator -->
+  <rect x="390" y="400" width="220" height="50" rx="8" fill="#FBE7E7" stroke="#B23A3A" stroke-width="2"/>
+  <text x="500" y="431" text-anchor="middle" font-size="14" font-weight="bold" fill="#7A1F1F">Quarantine (human review)</text>
+
+  <!-- Arrows -->
+  <path d="M230,210 C300,170 330,140 388,125" fill="none" stroke="#4A4A4A" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="300" y="155" font-size="12" fill="#4A4A4A">member records</text>
+
+  <path d="M610,125 C680,145 710,170 748,205" fill="none" stroke="#4A4A4A" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="640" y="155" font-size="12" fill="#4A4A4A">mapped, upserted</text>
+
+  <path d="M230,245 C300,290 330,310 388,320" fill="none" stroke="#4A4A4A" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M748,245 C680,290 650,310 612,320" fill="none" stroke="#4A4A4A" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="430" y="400" font-size="12" fill="#4A4A4A" text-anchor="middle">reads both sides directly</text>
+
+  <path d="M460,190 L460,268" fill="none" stroke="#B23A3A" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <text x="330" y="235" font-size="12" fill="#7A1F1F">unmapped / ambiguous /</text>
+  <text x="330" y="250" font-size="12" fill="#7A1F1F">permanently rejected</text>
+</svg>

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.test/schemas/downstream-member.schema.json",
+  "title": "Downstream billing member record",
+  "description": "The shape mapping.py produces. mapping_version is included so a downstream consumer can tell which mapping table produced a given record, since the status vocabulary is a versioned product decision, not a fixed enum.",
+  "type": "object",
+  "required": ["external_id", "email", "billing_status", "updated_at", "source_version", "mapping_version"],
+  "properties": {
+    "external_id": {
+      "type": "string",
+      "description": "The CRM's stable, scoped identifier. Never the email address. Never reassigned."
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "description": "Contact channel only. Never used as a matching key; see adr/001-stable-identity.md."
+    },
+    "billing_status": {
+      "type": "string",
+      "enum": ["billable", "non_billable", "non_billable_balance_owed"],
+      "description": "The mapped status. Any CRM status outside mapping.STATUS_MAP produces no record at all; it is quarantined instead of emitted with a guessed value."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 UTC. Carried from the source record's modified_at at mapping time, not the downstream write time."
+    },
+    "source_version": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The CRM record's own monotonic version. Used by the sync engine's version policy to reject an older event that arrives after a newer one."
+    },
+    "mapping_version": {
+      "type": "string",
+      "const": "1.0.0",
+      "description": "Must match mapping.MAPPING_VERSION. A consumer pinned to an older mapping_version should treat a newer one as a breaking change to review, not something to parse blindly."
+    }
+  },
+  "additionalProperties": false
+}
