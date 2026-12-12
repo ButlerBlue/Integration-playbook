@@ -12,7 +12,29 @@ This playbook is a generalized version of process documentation I built over sev
 
 More background on how I think about this work: [Portfolio](https://stephaniedlatt.com/) | [LinkedIn](https://www.linkedin.com/in/sdlatt)
 
-## Contents
+## Start here
+
+- **Designing a new integration?** Start with [Vendor Onboarding](docs/01-vendor-onboarding.md), [Identity Keys vs. Record Keys](docs/09-identity-vs-record-keys.md), and [Partner Integration Intake](docs/16-partner-integration-intake.md).
+- **Reviewing vendor or AI-vendor access?** Use the [Third-Party Integrator Security Playbook](docs/03-integrator-security-playbook.md), the [AI Vendor Readiness Assessment](docs/28-ai-vendor-readiness-assessment.md), and [Cryptographic Agility and Security Readiness](docs/29-cryptographic-agility-and-security-readiness.md).
+- **Planning a migration or a multi-integration launch?** Use [Pre-Load Checks for a Historical Data Load](docs/11-runbook-historical-data-load.md) and [Sequencing Several Integrations onto an Org During a Data Migration](docs/27-sequencing-integrations-around-a-data-migration.md), paired with the [Multi-Integration Launch Plan](templates/multi-integration-launch-plan.md) template.
+- **Investigating a failure?** Open the runbook index below, grouped under *Operate and troubleshoot*.
+- **Retiring or changing an auth pattern?** Start with [Retiring the OAuth Implicit Flow](docs/12-retiring-oauth-implicit-flow.md) or [Moving from Refresh Tokens to Client Credentials](docs/23-refresh-token-to-client-credentials-cutover.md).
+- **Evaluating this as technical work, not just writing?** The architecture decisions, a runnable synthetic lab, and test evidence are in progress; this README will link them once they exist, not before.
+
+Every guide below is organized by where it sits in an integration's life, from first request to retirement. The full list stays in one flat table underneath so nothing here breaks an existing link.
+
+### By lifecycle stage
+
+| Stage | Guides |
+|---|---|
+| **Discover and design** | [Vendor Onboarding](docs/01-vendor-onboarding.md) · [Custom Application Requests](docs/02-custom-application-requests.md) · [Identity Keys vs. Record Keys](docs/09-identity-vs-record-keys.md) · [Partner Integration Intake](docs/16-partner-integration-intake.md) · [Mapping Lifecycle Statuses Across a Sync](docs/24-mapping-lifecycle-statuses-across-a-sync.md) |
+| **Secure and provision** | [Third-Party Integrator Security Playbook](docs/03-integrator-security-playbook.md) · [Configuring an API-Only Integration User](docs/04-api-only-user-setup.md) · [AI Vendor Readiness Assessment](docs/28-ai-vendor-readiness-assessment.md) · [Cryptographic Agility and Security Readiness](docs/29-cryptographic-agility-and-security-readiness.md) |
+| **Implement and validate** | [Pre-Load Checks for a Historical Data Load](docs/11-runbook-historical-data-load.md) · [Packaging a Partner Integration into a Reusable Salesforce Package](docs/18-packaging-integration-for-reuse.md) · [Debugging Authorization Code + PKCE Flows](docs/15-debugging-oauth-pkce-flows.md) · [Explaining OAuth Flows to a Non-Technical Audience](docs/26-oauth-flows-plain-english.md) · [Sequencing Several Integrations onto an Org During a Data Migration](docs/27-sequencing-integrations-around-a-data-migration.md) |
+| **Operate and troubleshoot** | [Responding to an API Limit Alert](docs/07-api-limit-alert-response.md) · [Runbook: Records Missing from an Incremental Sync](docs/10-runbook-records-missing-from-sync.md) · [Runbook: Authentication Failures Isolated to One Org](docs/17-runbook-auth-failures-one-org.md) · [Protecting a Packaged Integration from Client Configuration Drift](docs/25-client-configuration-drift-in-packaged-orgs.md) · [Triaging a Platform Security Roadmap Against Your Integration Fleet](docs/20-triaging-platform-security-roadmap.md) · [Incident Runbook: Org Suspended or Disabled](docs/06-incident-org-suspended.md) |
+| **Change and retire** | [Retiring the OAuth Implicit Flow](docs/12-retiring-oauth-implicit-flow.md) · [Leading an Integration Fleet Through a Platform OAuth Enforcement Change](docs/13-platform-oauth-enforcement-fleet-migration.md) · [Moving a Server-to-Server Integration from Refresh Tokens to Client Credentials](docs/23-refresh-token-to-client-credentials-cutover.md) · [Governing Interim Workarounds](docs/14-interim-workaround-governance.md) · [Vendor and Integration Offboarding](docs/05-vendor-offboarding.md) · [Vendor Change Requests in a Client Org](docs/19-vendor-change-requests-in-client-orgs.md) |
+| **Lead and communicate** | [Partner Communication Templates](docs/08-communication-templates.md) · [Status Discipline for Vendor Fixes](docs/21-vendor-fix-status-discipline.md) · [Routing Client Asks](docs/22-routing-client-asks.md) |
+
+## Full index
 
 | Page | What it covers |
 |---|---|
@@ -57,6 +79,7 @@ Fill-in documents that put the playbook into practice.
 | [Defect Escalation Brief](templates/defect-escalation-brief.md) | Reporting an integration defect so it gets prioritized on the first read: traced case, confirmed cases, exposure, and numbered questions for the product owner. |
 | [Weekly Integration Status Report](templates/weekly-integration-status-report.md) | A weekly upward update built to be forwarded unedited: outcomes, decisions made, and open items measured against their dates. |
 | [Vendor Change Authorization](templates/vendor-change-authorization.md) | Recording a vendor's configuration change or sandbox refresh request: who decided, the before and after values, the reversal plan, and independent confirmation. |
+| [Multi-Integration Launch Plan](templates/multi-integration-launch-plan.md) | Bringing several integrations live on one client org, especially while a data migration is still finishing: gates, order, credentials, and handoffs in one place. |
 | [AI Vendor Readiness Assessment](templates/ai-vendor-readiness-assessment.md) | The fill-in version of the five-gate framework: run it against one AI vendor or feature at a time, ending in a Clear, Conditional, or Blocked disposition. |
 | [Security Dependency Inventory](templates/security-dependency-inventory.md) | One row per connection: trust zone, dependency type, crypto agility, rotation process, known consumers, and owner, so a platform's deprecation notice is answerable in minutes. |
 
