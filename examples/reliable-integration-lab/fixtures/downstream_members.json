@@ -1,0 +1,23 @@
+[
+  {
+    "external_id": null,
+    "email": "shared.household@example.test",
+    "billing_status": "billable",
+    "updated_at": "2026-09-15T12:00:00Z",
+    "source_version": 0
+  },
+  {
+    "external_id": null,
+    "email": "early.adopter@example.test",
+    "billing_status": "billable",
+    "updated_at": "2026-09-15T12:00:00Z",
+    "source_version": 0
+  },
+  {
+    "external_id": "EXT-9999",
+    "email": "orphan.record@example.test",
+    "billing_status": "billable",
+    "updated_at": "2026-09-01T00:00:00Z",
+    "source_version": 1
+  }
+]

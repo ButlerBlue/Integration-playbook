@@ -1,0 +1,107 @@
+<svg viewBox="0 0 1020 620" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, 'Times New Roman', serif">
+  <title>Reliable Integration Lab — data model</title>
+  <desc>Six SQLite tables: crm_members and downstream_members hold the two sides being synced, linked by external_id (nullable on the downstream side to allow unlinked legacy rows); processed_events enforces idempotency; sync_log and quarantine record outcomes without personal fields; sync_cursor holds the single incremental-sync checkpoint.</desc>
+  <rect width="1020" height="620" fill="#FFFFFF"/>
+  <defs>
+    <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555555"/>
+    </marker>
+  </defs>
+
+  <!-- table template macro done by hand -->
+
+  <!-- crm_members -->
+  <g>
+    <rect x="30" y="30" width="260" height="160" rx="8" fill="#EAF2FB" stroke="#2C5C8F" stroke-width="2"/>
+    <rect x="30" y="30" width="260" height="30" rx="8" fill="#2C5C8F"/>
+    <text x="160" y="51" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">crm_members</text>
+    <text x="45" y="82" font-size="12" fill="#17324D">external_id (PK)</text>
+    <text x="45" y="100" font-size="12" fill="#17324D">email</text>
+    <text x="45" y="118" font-size="12" fill="#17324D">status, version</text>
+    <text x="45" y="136" font-size="12" fill="#17324D">modified_at</text>
+    <text x="45" y="154" font-size="12" fill="#17324D">eligibility_dirty</text>
+    <text x="45" y="178" font-size="11" font-style="italic" fill="#45617A">source of truth</text>
+  </g>
+
+  <!-- downstream_members -->
+  <g>
+    <rect x="370" y="30" width="280" height="160" rx="8" fill="#EAF2FB" stroke="#2C5C8F" stroke-width="2"/>
+    <rect x="370" y="30" width="280" height="30" rx="8" fill="#2C5C8F"/>
+    <text x="510" y="51" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">downstream_members</text>
+    <text x="385" y="82" font-size="12" fill="#17324D">external_id (PK, nullable)</text>
+    <text x="385" y="100" font-size="12" fill="#17324D">email</text>
+    <text x="385" y="118" font-size="12" fill="#17324D">billing_status</text>
+    <text x="385" y="136" font-size="12" fill="#17324D">source_version</text>
+    <text x="385" y="154" font-size="12" fill="#17324D">updated_at</text>
+    <text x="385" y="178" font-size="11" font-style="italic" fill="#45617A">NULL id = unlinked legacy row</text>
+  </g>
+
+  <path d="M290,100 L370,100" stroke="#555" stroke-width="2" marker-end="url(#a3)" marker-start="url(#a3)"/>
+  <text x="300" y="92" font-size="11" fill="#333">matched / linked by</text>
+  <text x="310" y="115" font-size="11" fill="#333">external_id (ADR 001)</text>
+
+  <!-- processed_events -->
+  <g>
+    <rect x="750" y="30" width="230" height="110" rx="8" fill="#FCEFE0" stroke="#B5651D" stroke-width="2"/>
+    <rect x="750" y="30" width="230" height="30" rx="8" fill="#B5651D"/>
+    <text x="865" y="51" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">processed_events</text>
+    <text x="765" y="82" font-size="12" fill="#7A3E0E">idempotency_key (PK)</text>
+    <text x="765" y="100" font-size="12" fill="#7A3E0E">  = external_id:version</text>
+    <text x="765" y="118" font-size="12" fill="#7A3E0E">external_id, applied_at</text>
+  </g>
+  <path d="M650,100 L750,90" stroke="#555" stroke-width="2" marker-end="url(#a3)"/>
+  <text x="655" y="80" font-size="11" fill="#333">one row per durably-applied event</text>
+
+  <!-- sync_log -->
+  <g>
+    <rect x="30" y="250" width="280" height="150" rx="8" fill="#F3EAF7" stroke="#6B3FA0" stroke-width="2"/>
+    <rect x="30" y="250" width="280" height="30" rx="8" fill="#6B3FA0"/>
+    <text x="170" y="271" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">sync_log</text>
+    <text x="45" y="302" font-size="12" fill="#3F245C">id (PK), correlation_id</text>
+    <text x="45" y="320" font-size="12" fill="#3F245C">external_id</text>
+    <text x="45" y="338" font-size="12" fill="#3F245C">outcome, attempts</text>
+    <text x="45" y="356" font-size="12" fill="#3F245C">detail, logged_at</text>
+    <text x="45" y="382" font-size="11" font-style="italic" fill="#5C3A7A">never email or name</text>
+  </g>
+
+  <!-- quarantine -->
+  <g>
+    <rect x="370" y="250" width="280" height="150" rx="8" fill="#FBE7E7" stroke="#B23A3A" stroke-width="2"/>
+    <rect x="370" y="250" width="280" height="30" rx="8" fill="#B23A3A"/>
+    <text x="510" y="271" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">quarantine</text>
+    <text x="385" y="302" font-size="12" fill="#7A1F1F">id (PK), external_id</text>
+    <text x="385" y="320" font-size="12" fill="#7A1F1F">reason, raw_value</text>
+    <text x="385" y="338" font-size="12" fill="#7A1F1F">quarantined_at</text>
+    <text x="385" y="356" font-size="12" fill="#7A1F1F">resolved</text>
+    <text x="385" y="382" font-size="11" font-style="italic" fill="#8A3A3A">one row per quarantine event</text>
+  </g>
+
+  <!-- sync_cursor -->
+  <g>
+    <rect x="750" y="250" width="230" height="110" rx="8" fill="#EDEDED" stroke="#555555" stroke-width="2"/>
+    <rect x="750" y="250" width="230" height="30" rx="8" fill="#555555"/>
+    <text x="865" y="271" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">sync_cursor</text>
+    <text x="765" y="302" font-size="12" fill="#333333">id (PK, single row)</text>
+    <text x="765" y="320" font-size="12" fill="#333333">last_modified_at</text>
+    <text x="765" y="338" font-size="12" fill="#333333">last_tie_breaker</text>
+  </g>
+
+  <path d="M170,250 L290,190" stroke="#555" stroke-width="2" marker-end="url(#a3)"/>
+  <text x="180" y="225" font-size="11" fill="#333">every outcome logged here</text>
+
+  <path d="M510,250 L510,190" stroke="#555" stroke-width="2" marker-end="url(#a3)"/>
+  <text x="520" y="225" font-size="11" fill="#333">ambiguous / unmapped /</text>
+  <text x="520" y="240" font-size="11" fill="#333">permanently rejected</text>
+
+  <path d="M895,250 L895,140" stroke="#555" stroke-width="2" marker-end="url(#a3)"/>
+  <text x="700" y="225" font-size="11" fill="#333" text-anchor="end">advanced once per run, after the whole batch</text>
+
+  <g font-size="12" fill="#333333">
+    <rect x="30" y="440" width="950" height="150" rx="8" fill="#FAFAFA" stroke="#CCCCCC"/>
+    <text x="45" y="465" font-weight="bold">How a full reconciliation pass (reconcile.py) uses these tables:</text>
+    <text x="45" y="490">reads crm_members and downstream_members directly, independent of sync_cursor, and compares every row — not just recently</text>
+    <text x="45" y="510">modified ones. A CRM record with eligibility_dirty = 1 but no matching change downstream is exactly the case incremental</text>
+    <text x="45" y="530">sync structurally cannot see (ADR 002). source-only / downstream-only results point back at quarantine and</text>
+    <text x="45" y="550">downstream_members respectively, so the two passes corroborate each other rather than running in isolation.</text>
+  </g>
+</svg>
