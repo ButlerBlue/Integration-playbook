@@ -47,7 +47,7 @@
   <line x1="574" y1="442" x2="794" y2="442" stroke="#16325C" stroke-width="2" marker-end="url(#seqArrowNavy)"/>
   <text x="685.0" y="434" text-anchor="middle" font-size="12" font-weight="700" fill="#16325C" stroke="#FFFFFF" stroke-width="4" paint-order="stroke">5. Create refund</text>
   <text x="685.0" y="458" text-anchor="middle" font-size="10.5" font-style="italic" fill="#5C6670" stroke="#FFFFFF" stroke-width="4" paint-order="stroke">Idempotency-Key: OP-1042</text>
-  <rect x="578" y="468" width="214" height="62" rx="6" fill="#FEECEB" stroke="#B42318" stroke-width="1.5"/>
+  <rect x="574" y="468" width="222" height="62" rx="6" fill="#FEECEB" stroke="#B42318" stroke-width="1.5"/>
   <text x="685.0" y="486" text-anchor="middle" font-size="12" font-weight="700" fill="#B42318">6. Processed, response lost</text>
   <line x1="794" y1="502" x2="695.0" y2="502" stroke="#B42318" stroke-width="2" stroke-dasharray="6,4"/>
   <line x1="685.0" y1="496" x2="697.0" y2="508" stroke="#B42318" stroke-width="2.4" stroke-linecap="round"/>
@@ -61,5 +61,5 @@
   <text x="685.0" y="626" text-anchor="middle" font-size="10.5" font-style="italic" fill="#5C6670" stroke="#FFFFFF" stroke-width="4" paint-order="stroke">Exactly one refund exists</text>
   <line x1="566" y1="662" x2="96" y2="662" stroke="#2E844A" stroke-width="2" marker-end="url(#seqArrowGreen)"/>
   <text x="330.0" y="654" text-anchor="middle" font-size="12" font-weight="700" fill="#16325C" stroke="#FFFFFF" stroke-width="4" paint-order="stroke">9. Case closed: one refund, customer told once</text>
-  <text x="450" y="730" text-anchor="middle" font-size="11" fill="#5C6670">Fictional system and amounts. If step 8 had found nothing, the refund service could resubmit with the same OP-1042. If the lookup failed, a person would decide.</text>
+  <text x="450" y="730" text-anchor="middle" font-size="11" fill="#5C6670">Fictional system and amounts. Had the lookup found nothing, a resubmit would reuse OP-1042.</text>
 </svg>
