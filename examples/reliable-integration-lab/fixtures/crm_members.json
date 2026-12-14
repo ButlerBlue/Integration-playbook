@@ -1,0 +1,112 @@
+[
+  {
+    "external_id": "EXT-1001",
+    "email": "a.rivera@example.test",
+    "first_name": "A.",
+    "last_name": "Rivera",
+    "status": "active",
+    "version": 1,
+    "modified_at": "2026-11-01T09:00:00Z",
+    "eligibility_dirty": false
+  },
+  {
+    "external_id": "EXT-1002",
+    "email": "b.chen@example.test",
+    "first_name": "B.",
+    "last_name": "Chen",
+    "status": "lapsed",
+    "version": 2,
+    "modified_at": "2026-11-01T09:05:00Z",
+    "eligibility_dirty": false
+  },
+  {
+    "external_id": "EXT-1003",
+    "email": "c.odom@example.test",
+    "first_name": "C.",
+    "last_name": "Odom",
+    "status": "pending_resignation",
+    "version": 1,
+    "modified_at": "2026-11-01T09:10:00Z",
+    "eligibility_dirty": false
+  },
+  {
+    "external_id": "EXT-1004",
+    "email": "d.park@example.test",
+    "first_name": "D.",
+    "last_name": "Park",
+    "status": "archived_unknown_status",
+    "version": 1,
+    "modified_at": "2026-11-01T09:15:00Z",
+    "eligibility_dirty": false
+  },
+  {
+    "external_id": "EXT-1005",
+    "email": "shared.household@example.test",
+    "first_name": "E.",
+    "last_name": "Fallon",
+    "status": "active",
+    "version": 1,
+    "modified_at": "2026-11-01T09:20:00Z",
+    "eligibility_dirty": false
+  },
+  {
+    "external_id": "EXT-1006",
+    "email": "shared.household@example.test",
+    "first_name": "F.",
+    "last_name": "Fallon",
+    "status": "active",
+    "version": 1,
+    "modified_at": "2026-11-01T09:20:00Z",
+    "eligibility_dirty": false
+  },
+  {
+    "external_id": "EXT-1007",
+    "email": "early.adopter@example.test",
+    "first_name": "G.",
+    "last_name": "Nwosu",
+    "status": "active",
+    "version": 1,
+    "modified_at": "2026-11-01T09:25:00Z",
+    "eligibility_dirty": false
+  },
+  {
+    "external_id": "EXT-1008",
+    "email": "h.deluca@example.test",
+    "first_name": "H.",
+    "last_name": "DeLuca",
+    "status": "suspended",
+    "version": 1,
+    "modified_at": "2026-11-01T09:30:00Z",
+    "eligibility_dirty": false
+  },
+  {
+    "external_id": "EXT-1009",
+    "email": "i.brandt@example.test",
+    "first_name": "I.",
+    "last_name": "Brandt",
+    "status": "active",
+    "version": 1,
+    "modified_at": "2026-11-01T09:35:00Z",
+    "eligibility_dirty": false
+  },
+  {
+    "external_id": "EXT-1010",
+    "email": "j.marsh@example.test",
+    "first_name": "J.",
+    "last_name": "Marsh",
+    "status": "active",
+    "version": 1,
+    "modified_at": "2026-11-01T09:40:00Z",
+    "eligibility_dirty": false
+  },
+  {
+    "external_id": "EXT-1011",
+    "email": "k.oyelaran@example.test",
+    "first_name": "K.",
+    "last_name": "Oyelaran",
+    "status": "active",
+    "version": 1,
+    "modified_at": "2026-10-20T08:00:00Z",
+    "eligibility_dirty": false
+  }
+]

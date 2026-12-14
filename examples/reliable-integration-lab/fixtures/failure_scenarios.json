@@ -1,0 +1,13 @@
+{
+  "_comment": "Used only when a command is run with --inject-failures. Maps an external_id to a simulated downstream failure mode so retry and quarantine behavior is reproducible without a real flaky network.",
+  "failure_plan": {
+    "EXT-1009": {
+      "mode": "transient",
+      "fail_count": 2,
+      "retry_after": 0.01
+    },
+    "EXT-1010": {
+      "mode": "permanent"
+    }
+  }
+}
