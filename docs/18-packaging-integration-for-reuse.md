@@ -249,6 +249,37 @@ Declaring the dependency has a consequence worth stating plainly to everyone inv
 
 The same split shows up at the field level on the host's own objects. Fields that carry the host package's namespace prefix (say `hostcrm__`), like `hostcrm__Member__c.hostcrm__Status__c`, ship with that package and can be referenced once the dependency is declared. Fields with no prefix on the same object, like `hostcrm__Member__c.Years_Active__c`, were created in one client's org and won't exist anywhere else, so a package that references them fails to build. If an integration genuinely needs one, keep it in a small org-local permission set assigned alongside the package's own, never in the package.
 
+## Releasing a Version Production Can Install
+
+`sf package version create` makes a **beta** version. Betas install in scratch orgs and sandboxes only, so a version that passed every sandbox test still can't go into a client's production org until it's promoted to **released**. A promote can't be undone, so everything below is cheaper to settle before it than after.
+
+1. **Build the release candidate with code coverage calculated.** Promotion requires a version that passed the code coverage check, and that check only runs when `--code-coverage` is on the create command. A version built without it can't be promoted however well it tested, and the only fix is another build. This applies to a package with no Apex at all: there's nothing to measure, but the flag still has to be there. Iterate on faster builds without it, then build once with it when you have a candidate.
+
+   ```bash
+   sf package version create --package "MyIntegration" --installation-key "<key>" \
+     --code-coverage --target-dev-hub DevHub --wait 20
+   ```
+
+   To check before promoting, `sf package version report --package 04t... --target-dev-hub DevHub` prints a **Code Coverage Met** line. That's the one that decides the promote. With no Apex in the package, the **Code Coverage** percentage above it may read `N/A`, which is expected.
+
+2. **Confirm which installation key is on the version you're releasing.** `--installation-key` is set per version at build time, so two builds of the same package can carry different keys, and whoever installs in production will type the key they were handed. A log shared with a plausible-looking stand-in, such as `"YourSecretKey"`, leaves the reader unable to tell a placeholder from a real and weak key. Redact with something unmistakable like `<REDACTED>` and say that you did. If the key on the build is wrong, change it before you promote:
+
+   ```bash
+   sf package version update --package 04t... --installation-key "<key>" --target-dev-hub DevHub
+   ```
+
+   The key itself travels over your secure credential-exchange channel, never in the email that carries the log.
+
+3. **"Promote operation denied" comes from the CLI, not from Salesforce.** Because a release is permanent, `sf package version promote` asks `Release package (y/n)?` and defaults to No, which is what the capital N in `(y/N)` means. Press Enter, or answer anything but `y`, and the CLI stops with `Error (Promote-denyError): Promote operation denied` before anything reaches the Dev Hub. Nothing is wrong with the version. Run it again and answer `y`, or skip the prompt, which is what any script or pipeline should do:
+
+   ```bash
+   sf package version promote --package 04t... --target-dev-hub DevHub --no-prompt
+   ```
+
+   Success reads `Successfully promoted the package version, ID: 04t..., to released.` Running with `--json` also skips the prompt.
+
+4. **Rehearse the released version in a sandbox before production.** The version you promote is a new build, not the beta you tested or the source you deployed while iterating. Install it in the sandbox first. Its `04t` ID doesn't change when it's promoted, so the install link from the build log still works; that link points at `login.salesforce.com`, the production login, so swap in `test.salesforce.com` for a sandbox. If the sandbox already holds the same components from earlier deploys, read what the install reports about them, since a production org that had any of the integration set up by hand will face the same situation.
+
 ## Taking a Client Org Live
 
 Production is a separate org with its own app, its own credentials and its own integration user, and nothing configured in the sandbox carries over. The cheapest go-live is one where all of that was set up long before anyone flips the switch.
@@ -256,7 +287,7 @@ Production is a separate org with its own app, its own credentials and its own i
 1. **Configure production's authentication when you finish the sandbox's, not on go-live day.** Same flow, same run-as pattern, with production's own API-only integration user as the run-as user. Go-live then becomes a credential swap instead of a configuration change made under time pressure.
 2. **Treat every environment's credentials as separate.** Each org has its own My Domain address, client ID, secret and run-as user, and sandbox values never work in production. Have the integrator store test and live values separately, and deliver production's over your secure credential-exchange channel like any other secret.
 3. **Go live in a fixed order.**
-   1. Install the exact package version that passed isolation testing in the sandbox.
+   1. Install the released version that was rehearsed in the sandbox, the exact `04t` ID, choosing Install for Admins Only so access comes only from the permission set you assign next.
    2. Confirm production's integration user has its permission set license and the API-facing permission set assigned.
    3. Have the integrator enter the live credentials and request a token.
    4. Run one read query and one small real export, check the records, and only then turn the integration on for the client.
@@ -284,6 +315,7 @@ The first client is always the expensive one. The point of packaging it is to ma
 - `CustomTab` metadata is retrieved explicitly for every object a human needs to browse
 - Any dependency on another package's field is declared in `sfdx-project.json` against a Subscriber Package Version ID, pinned to a sensible minimum, never deleted to make a build pass
 - Everyone involved knows the package now installs only where that dependency exists, and the package references no field that lacks the host's namespace prefix
+- The production version was built with `--code-coverage` and shows Code Coverage Met, carries the installation key the installer was given, was promoted to released, and was installed in a sandbox before production
 - Production's app already has Client Credentials and its run-as user configured, its credentials were delivered securely and stored separately from the sandbox's, and go-live follows the fixed order: install the tested version, assign the API permission set, test the connection, then one small real export
 
 Pairs with [Identity Keys vs. Record Keys](09-identity-vs-record-keys.md) and the [Third-Party Integrator Security Playbook](03-integrator-security-playbook.md).
