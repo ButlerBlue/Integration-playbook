@@ -107,4 +107,4 @@ Report counts and name the items that need a decision, with a proposed path for 
 | Division of work assumed, not written | Both sides wait on each other | Step 4 |
 | Intake delays invisible above the team | Capacity looks like a performance problem instead of an upstream one | Step 5 |
 
-Related: [Third-Party Integrator Security Playbook](03-integrator-security-playbook.md) for what happens once a request is ready to provision, and [Scoped Working Session Agenda](../templates/scoped-working-session-agenda.md) for turning a kickoff into a focused session.
+Related: [Third-Party Integrator Security Playbook](03-integrator-security-playbook.md) for what happens once a request is ready to provision, and [Scoped Working Session Agenda](../templates/scoped-working-session-agenda.md) for turning a kickoff into a focused session. When the request is a packaged integration with a new vendor partner, continue with [Turning One Vendor Integration into a Repeatable Partnership](34-repeatable-vendor-partnership.md).
