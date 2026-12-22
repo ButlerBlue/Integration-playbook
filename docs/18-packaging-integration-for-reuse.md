@@ -8,15 +8,15 @@ The first time you provision a third-party integrator, the work is necessarily m
 
 The fix is to turn that permission set, those custom objects, and the dependencies between them into a Salesforce **Unlocked Package**: a versioned, installable artifact that reproduces the same access model in a new org in minutes. The integrator (or you, if you own the client-side objects) builds it once. Every client after the first is an install plus a short checklist, not a repeat of the original multi-week conversation.
 
-This doc walks through what breaks when you try to package something that was built by hand, why each fix is the right one and not just a workaround, and the packaging mechanics themselves. The running example is a fictional grant-management platform, **GiveAGrant**, syncing applications and reviewer data into a nonprofit's CRM. None of the specifics are real; the failure modes are.
+This doc walks through what breaks when you try to package something that was built by hand, why each fix is the right one and not just a workaround, and the packaging mechanics themselves. The running example is a fictional grant-management platform, **ExampleGrants**, syncing applications and reviewer data into a nonprofit's CRM. None of the specifics are real; the failure modes are.
 
 ## Before You Package Anything: Prune to What's Actually Used
 
 A permission set built by hand accumulates grants defensively. Someone asks "will I need this later," the answer is "maybe," and the field or object gets added just in case. That habit is harmless in a single hand-configured org. It becomes a hard build error the moment you try to package it.
 
-Package builders validate that every component a permission set references actually exists in the build context. If `GiveAGrant_Platform_Access` has field-level security on a field that belongs to a different vendor's managed package, say a `Membership__c` object that ships with the host CRM's own installed package, the build fails outright: that object doesn't exist in a clean build org, and it won't exist in every future client's org either, since not every client necessarily has that other package installed at all.
+Package builders validate that every component a permission set references actually exists in the build context. If `ExampleGrants_Platform_Access` has field-level security on a field that belongs to a different vendor's managed package, say a `Membership__c` object that ships with the host CRM's own installed package, the build fails outright: that object doesn't exist in a clean build org, and it won't exist in every future client's org either, since not every client necessarily has that other package installed at all.
 
-The fix is not a workaround, it's the audit you should have done regardless: does the integration's actual code ever read or write this field? If GiveAGrant's export logic never queries `Membership__c`, because it already knows someone is an applicant or a reviewer from its own records, then the grant was defensive, not functional, and removing it is correct independent of the build error. A package that only declares what it actually uses is more portable, not less complete; a new client's org without that other vendor's package installed will work with it immediately instead of failing for a reason nobody can explain from the error message alone.
+The fix is not a workaround, it's the audit you should have done regardless: does the integration's actual code ever read or write this field? If ExampleGrants's export logic never queries `Membership__c`, because it already knows someone is an applicant or a reviewer from its own records, then the grant was defensive, not functional, and removing it is correct independent of the build error. A package that only declares what it actually uses is more portable, not less complete; a new client's org without that other vendor's package installed will work with it immediately instead of failing for a reason nobody can explain from the error message alone.
 
 Two things to check with equal care, but that often turn out differently:
 
@@ -72,9 +72,9 @@ The tell is a permission set that reports **Changed** on every single deploy, ev
 ```bash
 sf project deploy start --target-org SourceOrg --source-dir force-app
 sf project retrieve start --target-org SourceOrg --metadata \
-  PermissionSet:GiveAGrant_API_Access \
-  PermissionSet:GiveAGrant_Platform_Access \
-  Profile:"GiveAGrant Integration User"
+  PermissionSet:ExampleGrants_API_Access \
+  PermissionSet:ExampleGrants_Platform_Access \
+  Profile:"ExampleGrants Integration User"
 git diff force-app/main/default
 ```
 
@@ -95,6 +95,26 @@ Two signals that this has happened:
 
 The fix is to change the flow before you finish testing, not after. Move the integration to the Client Credentials flow with the API-only integration user as the app's run-as user (setup details in [Debugging Authorization Code + PKCE](15-debugging-oauth-pkce-flows.md#when-the-connecting-user-cant-reach-a-login-screen-client-credentials-flow)). The integrator then stores only the org's My Domain address, the client ID and the secret, there's no refresh token to expire or rotate, and every test from then on runs as the user your clients will actually provision. Enabling Client Credentials on the app adds a flow rather than replacing one, so the existing connection can keep running while the integrator switches; confirm that in a sandbox before relying on it.
 
+### Audit Everything the User Holds, Not Just Your Permission Set
+
+Salesforce access is additive. What the integration user can see is its permission sets plus its **profile**, and the profile is the part nobody packaged. Over the years, other packages and other admins add field access to the profiles in a client's org, so a user whose permission set grants a handful of Contact fields can turn out to read many more that have nothing to do with your integration. Nothing breaks, so nothing reports it.
+
+Ask Salesforce for every field grant the user holds and where each one comes from. The profile's own grants are stored as a hidden permission set, which is why one query returns both:
+
+```sql
+SELECT Parent.Label, Parent.Profile.Name, Field, PermissionsEdit
+FROM FieldPermissions
+WHERE SobjectType = 'Contact'
+AND PermissionsRead = true
+AND ParentId IN (
+  SELECT PermissionSetId
+  FROM PermissionSetAssignment
+  WHERE Assignee.Username = 'integration.user@example.com'
+)
+```
+
+A row with a value in `Parent.Profile.Name` came from the profile. Remove those on the profile, since no change to the package will touch them. Run it in production even if the sandbox was clean, because profiles drift separately in each org. If the extra fields belong to other vendors' products, that's the client's information: clean it up without discussing it with the integrator you're working with.
+
 ## Matching People Across Systems, and What Happens When You Can't
 
 This playbook already has a full treatment of identity matching in [Identity Keys vs. Record Keys](09-identity-vs-record-keys.md): use a durable, platform-issued identifier as the primary match key, fall back to email only for the remainder, and never fall back to name. That guidance holds unchanged when the matching happens inside a packaged integration rather than custom code you wrote yourself.
@@ -108,6 +128,28 @@ A second matching failure is just as quiet, and it depends on each client's org 
 
 The first is self-contained. The second puts the check on the people doing onboarding, so it only works if it's written down where they'll see it.
 
+Contacts with no Account are a smaller version of the same problem. Salesforce keeps them private whatever the sharing default says: only the owner, administrators, and users with View All Records on Contact or View All Data can see them, and sharing rules don't apply. If you chose the onboarding-step route above, count them before the first export and decide what to do about any that should match.
+
+### Give Every Lookup Its Own No-Match Flag
+
+A no-match flag is only useful if it tests the lookup it's named for. When a package links to people in more than one role, such as an applicant on one object and a reviewer on another, the second flag is often built by copying the first, and the copy keeps testing the applicant. It saves without an error and looks right in a list view. It just stays off for the records it was built to catch.
+
+```text
+Applicant flag:  ISBLANK(Applicant_Lookup__c)
+Reviewer flag:   ISBLANK(Reviewer_Lookup__c)
+```
+
+Check it with counts instead of by eye. For each role, the number of records with an empty lookup should equal the number with the flag on:
+
+```sql
+SELECT COUNT() FROM MyApp_Review__c WHERE Reviewer_Lookup__c = null
+SELECT COUNT() FROM MyApp_Review__c WHERE Reviewer_No_Match__c = true
+```
+
+### Prove a Match, Not Just an Export
+
+Sandbox test accounts usually have made-up email addresses, and made-up people can't match anyone. An integration can create hundreds of records without error while its matching has never once been exercised. Before go-live, get a real match for each path: one person found by the durable identifier, one found by email, and one for each role that links to a person. Also ask the integrator what happens when an email is on two Contacts, because a lookup that quietly takes the first result will link someone to the wrong record. If the sandbox can't supply a real match, say it's untested and make it the first thing you check in production.
+
 ## Referencing a Parent Record by External ID, Not Internal ID
 
 If your integration creates child records that need to point at a parent, say an application that belongs to a specific grant cycle, you have two ways to set that lookup over the API:
@@ -119,11 +161,11 @@ The second option is almost always the better one, because it means your integra
 
 The mechanism depends on a distinction that trips people up the first time: a custom lookup field's **API name** always ends in `__c`, permanently, there is no way to rename it to end in anything else. Alongside that stored field, Salesforce automatically derives a separate **relationship name** ending in `__r`, which exists only for use in code, SOQL traversal and this nested-create syntax, never as something you configure in Setup. The two are two views of the same field, not two different fields.
 
-Given a lookup field `GiveAGrant_Cycle__c.Program_Lookup__c` pointing at `GiveAGrant_Program__c`, and assuming `GiveAGrant_Program__c` has an External ID field `External_Program_Id__c`, a record creation call looks like this:
+Given a lookup field `ExampleGrants_Cycle__c.Program_Lookup__c` pointing at `ExampleGrants_Program__c`, and assuming `ExampleGrants_Program__c` has an External ID field `External_Program_Id__c`, a record creation call looks like this:
 
 ```json
 {
-  "attributes": { "type": "GiveAGrant_Cycle__c" },
+  "attributes": { "type": "ExampleGrants_Cycle__c" },
   "External_Cycle_Id__c": "9001",
   "Program_Lookup__r": {
     "External_Program_Id__c": "4821"
@@ -131,9 +173,9 @@ Given a lookup field `GiveAGrant_Cycle__c.Program_Lookup__c` pointing at `GiveAG
 }
 ```
 
-That tells Salesforce: find the `GiveAGrant_Program__c` record where `External_Program_Id__c` equals `4821`, and point `Program_Lookup__c` at it, in the same call that creates the Cycle. No separate query, no stored Salesforce ID anywhere in the integrator's own database.
+That tells Salesforce: find the `ExampleGrants_Program__c` record where `External_Program_Id__c` equals `4821`, and point `Program_Lookup__c` at it, in the same call that creates the Cycle. No separate query, no stored Salesforce ID anywhere in the integrator's own database.
 
-A same-named field on the child object does **not** create this relationship. If `GiveAGrant_Cycle__c` happens to also have its own field called `External_Program_Id__c` for some unrelated reason, writing a matching value into it does nothing but store a number; only the actual lookup field, referenced by its relationship name, establishes the relationship. Two fields that happen to share a name across two objects are coincidence, not connection, a mistake worth watching for specifically because the error message it produces, a generic "required field missing," doesn't hint at the actual cause.
+A same-named field on the child object does **not** create this relationship. If `ExampleGrants_Cycle__c` happens to also have its own field called `External_Program_Id__c` for some unrelated reason, writing a matching value into it does nothing but store a number; only the actual lookup field, referenced by its relationship name, establishes the relationship. Two fields that happen to share a name across two objects are coincidence, not connection, a mistake worth watching for specifically because the error message it produces, a generic "required field missing," doesn't hint at the actual cause.
 
 ## The Recycle Bin Will Outlast Your Delete Button
 
@@ -175,12 +217,12 @@ sf project generate --name MyIntegrationPackage
 
 # Pull the configuration out of the source org
 sf project retrieve start --target-org SourceOrg --metadata \
-  CustomObject:GiveAGrant_Program__c \
-  CustomObject:GiveAGrant_Cycle__c \
-  CustomObject:GiveAGrant_Application__c \
-  PermissionSet:GiveAGrant_Platform_Access \
-  PermissionSet:GiveAGrant_API_Access \
-  Profile:"GiveAGrant Integration User"
+  CustomObject:ExampleGrants_Program__c \
+  CustomObject:ExampleGrants_Cycle__c \
+  CustomObject:ExampleGrants_Application__c \
+  PermissionSet:ExampleGrants_Platform_Access \
+  PermissionSet:ExampleGrants_API_Access \
+  Profile:"ExampleGrants Integration User"
 
 # Create the package, then a version
 sf package create --name "MyIntegration" --package-type Unlocked --path force-app --target-dev-hub DevHub
@@ -190,16 +232,16 @@ sf package version create --package "MyIntegration" --target-dev-hub DevHub --wa
 One retrieval gap is easy to miss and produces a confusing error. If any permission set references `tabSettings` for a custom object, and it almost certainly does if a human is meant to browse that object's records, those tab definitions are a **separate metadata type**, `CustomTab`, stored in its own `tabs` folder. Retrieving `CustomObject` and `PermissionSet` does not pull them along automatically. The package version create step then fails with something like:
 
 ```
-no CustomTab named GiveAGrant_Application__c found
+no CustomTab named ExampleGrants_Application__c found
 ```
 
 That error does not mean the tab needs to be created, it almost certainly already exists in the source org, which is exactly what let a human browse that object there in the first place. It means the local project is missing the component the permission set is referencing. The fix is to retrieve it explicitly:
 
 ```bash
 sf project retrieve start --target-org SourceOrg --metadata \
-  CustomTab:GiveAGrant_Program__c \
-  CustomTab:GiveAGrant_Cycle__c \
-  CustomTab:GiveAGrant_Application__c
+  CustomTab:ExampleGrants_Program__c \
+  CustomTab:ExampleGrants_Cycle__c \
+  CustomTab:ExampleGrants_Application__c
 ```
 
 Confirm what actually exists before assuming anything is missing: Setup, Quick Find "Tabs", the Custom Tabs section lists every tab in the org. If an object genuinely has no tab there, that's the one case where you'd need to create one before it can be retrieved or packaged, rather than simply widening the retrieve command.
@@ -249,6 +291,47 @@ Declaring the dependency has a consequence worth stating plainly to everyone inv
 
 The same split shows up at the field level on the host's own objects. Fields that carry the host package's namespace prefix (say `hostcrm__`), like `hostcrm__Member__c.hostcrm__Status__c`, ship with that package and can be referenced once the dependency is declared. Fields with no prefix on the same object, like `hostcrm__Member__c.Years_Active__c`, were created in one client's org and won't exist anywhere else, so a package that references them fails to build. If an integration genuinely needs one, keep it in a small org-local permission set assigned alongside the package's own, never in the package.
 
+## Releasing a Version Production Can Install
+
+`sf package version create` makes a **beta** version. Betas install in scratch orgs and sandboxes only, so a version that passed every sandbox test still can't go into a client's production org until it's promoted to **released**. A promote can't be undone, so everything below is cheaper to settle before it than after.
+
+1. **Build the release candidate with code coverage calculated.** Promotion requires a version that passed the code coverage check, and that check only runs when `--code-coverage` is on the create command. A version built without it can't be promoted however well it tested, and the only fix is another build. This applies to a package with no Apex at all: there's nothing to measure, but the flag still has to be there. Iterate on faster builds without it, then build once with it when you have a candidate.
+
+   ```bash
+   sf package version create --package "MyIntegration" --installation-key "<key>" \
+     --code-coverage --target-dev-hub DevHub --wait 20
+   ```
+
+   To check before promoting, `sf package version report --package 04t... --target-dev-hub DevHub` prints a **Code Coverage Met** line. That's the one that decides the promote. With no Apex in the package, the **Code Coverage** percentage above it may read `N/A`, which is expected.
+
+2. **Confirm which installation key is on the version you're releasing.** `--installation-key` is set per version at build time, so two builds of the same package can carry different keys, and whoever installs in production will type the key they were handed. A log shared with a plausible-looking stand-in, such as `"YourSecretKey"`, leaves the reader unable to tell a placeholder from a real and weak key. Redact with something unmistakable like `<REDACTED>` and say that you did. If the key on the build is wrong, change it before you promote:
+
+   ```bash
+   sf package version update --package 04t... --installation-key "<key>" --target-dev-hub DevHub
+   ```
+
+   The key itself travels over your secure credential-exchange channel, never in the email that carries the log.
+
+3. **"Promote operation denied" comes from the CLI, not from Salesforce.** Because a release is permanent, `sf package version promote` asks `Release package (y/n)?` and defaults to No, which is what the capital N in `(y/N)` means. Press Enter, or answer anything but `y`, and the CLI stops with `Error (Promote-denyError): Promote operation denied` before anything reaches the Dev Hub. Nothing is wrong with the version. Run it again and answer `y`, or skip the prompt, which is what any script or pipeline should do:
+
+   ```bash
+   sf package version promote --package 04t... --target-dev-hub DevHub --no-prompt
+   ```
+
+   Success reads `Successfully promoted the package version, ID: 04t..., to released.` Running with `--json` also skips the prompt.
+
+4. **Rehearse the released version in a sandbox before production.** The version you promote is a new build, not the beta you tested or the source you deployed while iterating. Install it in the sandbox first. Its `04t` ID doesn't change when it's promoted, so the install link from the build log still works; that link points at `login.salesforce.com`, the production login, so swap in `test.salesforce.com` for a sandbox. If the sandbox already holds the same components from earlier deploys, read what the install reports about them, since a production org that had any of the integration set up by hand will face the same situation.
+
+5. **Don't let a source deploy stand in for an install.** While fixing something, it's natural to push the change straight to the sandbox with `sf project deploy start`. That proves the fix. It doesn't test the package, because the org still lists the previous version as installed, and the parts only an install exercises (the key, the dependency check, the upgrade over an existing version) haven't run. Check what's really there, then install the released version on top:
+
+   ```bash
+   sf package installed list --target-org MySandbox
+   ```
+
+6. **Read "Unchanged" in a deploy log as "already the same," not "failed."** The deploy compares each component with what the org holds at that moment. If an earlier deploy the same day already applied the fix, the next log marks it Unchanged. Confirm by checking the component itself in Setup.
+
+7. **Take the version number from the project file, not from the message about it.** `versionNumber` and `packageAliases` in `sfdx-project.json` are what the build used. Emails and guides are typed by hand and drift by a digit. The same goes for the dependency's minimum version: compare the guide's stated requirement with the pinned `04t` ID, so nobody asks a client to upgrade something they don't need to.
+
 ## Taking a Client Org Live
 
 Production is a separate org with its own app, its own credentials and its own integration user, and nothing configured in the sandbox carries over. The cheapest go-live is one where all of that was set up long before anyone flips the switch.
@@ -256,12 +339,37 @@ Production is a separate org with its own app, its own credentials and its own i
 1. **Configure production's authentication when you finish the sandbox's, not on go-live day.** Same flow, same run-as pattern, with production's own API-only integration user as the run-as user. Go-live then becomes a credential swap instead of a configuration change made under time pressure.
 2. **Treat every environment's credentials as separate.** Each org has its own My Domain address, client ID, secret and run-as user, and sandbox values never work in production. Have the integrator store test and live values separately, and deliver production's over your secure credential-exchange channel like any other secret.
 3. **Go live in a fixed order.**
-   1. Install the exact package version that passed isolation testing in the sandbox.
+   1. Install the released version that was rehearsed in the sandbox, the exact `04t` ID, choosing Install for Admins Only so access comes only from the permission set you assign next.
    2. Confirm production's integration user has its permission set license and the API-facing permission set assigned.
    3. Have the integrator enter the live credentials and request a token.
    4. Run one read query and one small real export, check the records, and only then turn the integration on for the client.
+   5. Publish the link or button people will use last. Everything before it can be corrected quietly.
 4. **Don't carry sandbox scaffolding into production.** If the sandbox kept an older hand-built permission set around while testing, or anyone used an admin to get unblocked, none of that gets recreated in production. Production starts on the packaged permission set alone, so it matches what you tested in isolation.
 5. **Rotate secrets per environment.** A sandbox secret that was exposed during testing gets rotated in the sandbox. Production's secret is new and stays out of email, screenshots and tickets from day one.
+
+### Who Installs, and Who Can See It Afterward
+
+The integration user can't install the package. It's API-only and has no way into Setup, so a System Administrator does the install and the integrator gets a report of what happened. Plan for that in the guide, or the integrator will write install steps for a user who can't follow them.
+
+At the install screen, choose **Install for Admins Only**. Installing for all users opens the new objects to every cloned profile in the org, and in an established org some of those profiles belong to other vendors' integrations. From the command line, `sf package install` already defaults to admins only. Then prove it:
+
+```sql
+SELECT Parent.Label, Parent.Profile.Name, SobjectType, PermissionsEdit
+FROM ObjectPermissions
+WHERE SobjectType = 'MyApp_Application__c'
+AND PermissionsRead = true
+```
+
+An unlocked package never installs a profile of its own. Any profile settings in the project are applied to profiles that already exist in the client's org, which is one more reason to put all access in the two permission sets.
+
+From the query, expect your two permission sets, System Administrator, and anything that holds View All Data. That last group matters: another vendor's integration that runs as an administrator can read your objects no matter how you install. The package can't prevent it, so tell the client if you find one.
+
+### The First Production Export
+
+1. **Swap permission sets in one sitting.** Assign the packaged set, remove whatever the user had before, and keep the old one unassigned until the first export has been checked. Delete it after that, not before.
+2. **Have the integrator run their connection test and compare counts.** If the integration sees far fewer Contacts than an administrator does, it's connected but not able to see everyone.
+3. **Ask anyone else who can start an export to wait.** Client administrators often have the button too.
+4. **Use one real person and check the result by hand:** the record arrived, it's linked to the right Contact, and the flags say what they should.
 
 ## What This Buys You
 
@@ -284,6 +392,12 @@ The first client is always the expensive one. The point of packaging it is to ma
 - `CustomTab` metadata is retrieved explicitly for every object a human needs to browse
 - Any dependency on another package's field is declared in `sfdx-project.json` against a Subscriber Package Version ID, pinned to a sensible minimum, never deleted to make a build pass
 - Everyone involved knows the package now installs only where that dependency exists, and the package references no field that lacks the host's namespace prefix
-- Production's app already has Client Credentials and its run-as user configured, its credentials were delivered securely and stored separately from the sandbox's, and go-live follows the fixed order: install the tested version, assign the API permission set, test the connection, then one small real export
+- The production version was built with `--code-coverage` and shows Code Coverage Met, carries the installation key the installer was given, was promoted to released, and was installed in a sandbox before production
+- `sf package installed list` shows that released version in the sandbox; a source deploy of the same change doesn't count
+- Every field the integration user can read is accounted for, including the ones that come from its profile
+- Each lookup to a person has its own no-match flag, and for each role the count of empty lookups equals the count of flags
+- Matching has been proven with at least one real person per path and per role, or is written down as untested
+- An object-permission query after the production install shows only the packaged permission sets, administrators, and View All Data
+- Production's app already has Client Credentials and its run-as user configured, its credentials were delivered securely and stored separately from the sandbox's, and go-live follows the fixed order: install the tested version, assign the API permission set, test the connection, then one small real export, and the public link last
 
-Pairs with [Identity Keys vs. Record Keys](09-identity-vs-record-keys.md) and the [Third-Party Integrator Security Playbook](03-integrator-security-playbook.md).
+Pairs with [Identity Keys vs. Record Keys](09-identity-vs-record-keys.md) and the [Third-Party Integrator Security Playbook](03-integrator-security-playbook.md). For the full sequence with a vendor, from first message to launch, see [Turning One Vendor Integration into a Repeatable Partnership](34-repeatable-vendor-partnership.md).
