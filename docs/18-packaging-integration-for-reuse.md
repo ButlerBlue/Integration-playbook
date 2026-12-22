@@ -8,15 +8,15 @@ The first time you provision a third-party integrator, the work is necessarily m
 
 The fix is to turn that permission set, those custom objects, and the dependencies between them into a Salesforce **Unlocked Package**: a versioned, installable artifact that reproduces the same access model in a new org in minutes. The integrator (or you, if you own the client-side objects) builds it once. Every client after the first is an install plus a short checklist, not a repeat of the original multi-week conversation.
 
-This doc walks through what breaks when you try to package something that was built by hand, why each fix is the right one and not just a workaround, and the packaging mechanics themselves. The running example is a fictional grant-management platform, **GiveAGrant**, syncing applications and reviewer data into a nonprofit's CRM. None of the specifics are real; the failure modes are.
+This doc walks through what breaks when you try to package something that was built by hand, why each fix is the right one and not just a workaround, and the packaging mechanics themselves. The running example is a fictional grant-management platform, **ExampleGrants**, syncing applications and reviewer data into a nonprofit's CRM. None of the specifics are real; the failure modes are.
 
 ## Before You Package Anything: Prune to What's Actually Used
 
 A permission set built by hand accumulates grants defensively. Someone asks "will I need this later," the answer is "maybe," and the field or object gets added just in case. That habit is harmless in a single hand-configured org. It becomes a hard build error the moment you try to package it.
 
-Package builders validate that every component a permission set references actually exists in the build context. If `GiveAGrant_Platform_Access` has field-level security on a field that belongs to a different vendor's managed package, say a `Membership__c` object that ships with the host CRM's own installed package, the build fails outright: that object doesn't exist in a clean build org, and it won't exist in every future client's org either, since not every client necessarily has that other package installed at all.
+Package builders validate that every component a permission set references actually exists in the build context. If `ExampleGrants_Platform_Access` has field-level security on a field that belongs to a different vendor's managed package, say a `Membership__c` object that ships with the host CRM's own installed package, the build fails outright: that object doesn't exist in a clean build org, and it won't exist in every future client's org either, since not every client necessarily has that other package installed at all.
 
-The fix is not a workaround, it's the audit you should have done regardless: does the integration's actual code ever read or write this field? If GiveAGrant's export logic never queries `Membership__c`, because it already knows someone is an applicant or a reviewer from its own records, then the grant was defensive, not functional, and removing it is correct independent of the build error. A package that only declares what it actually uses is more portable, not less complete; a new client's org without that other vendor's package installed will work with it immediately instead of failing for a reason nobody can explain from the error message alone.
+The fix is not a workaround, it's the audit you should have done regardless: does the integration's actual code ever read or write this field? If ExampleGrants's export logic never queries `Membership__c`, because it already knows someone is an applicant or a reviewer from its own records, then the grant was defensive, not functional, and removing it is correct independent of the build error. A package that only declares what it actually uses is more portable, not less complete; a new client's org without that other vendor's package installed will work with it immediately instead of failing for a reason nobody can explain from the error message alone.
 
 Two things to check with equal care, but that often turn out differently:
 
@@ -72,9 +72,9 @@ The tell is a permission set that reports **Changed** on every single deploy, ev
 ```bash
 sf project deploy start --target-org SourceOrg --source-dir force-app
 sf project retrieve start --target-org SourceOrg --metadata \
-  PermissionSet:GiveAGrant_API_Access \
-  PermissionSet:GiveAGrant_Platform_Access \
-  Profile:"GiveAGrant Integration User"
+  PermissionSet:ExampleGrants_API_Access \
+  PermissionSet:ExampleGrants_Platform_Access \
+  Profile:"ExampleGrants Integration User"
 git diff force-app/main/default
 ```
 
@@ -161,11 +161,11 @@ The second option is almost always the better one, because it means your integra
 
 The mechanism depends on a distinction that trips people up the first time: a custom lookup field's **API name** always ends in `__c`, permanently, there is no way to rename it to end in anything else. Alongside that stored field, Salesforce automatically derives a separate **relationship name** ending in `__r`, which exists only for use in code, SOQL traversal and this nested-create syntax, never as something you configure in Setup. The two are two views of the same field, not two different fields.
 
-Given a lookup field `GiveAGrant_Cycle__c.Program_Lookup__c` pointing at `GiveAGrant_Program__c`, and assuming `GiveAGrant_Program__c` has an External ID field `External_Program_Id__c`, a record creation call looks like this:
+Given a lookup field `ExampleGrants_Cycle__c.Program_Lookup__c` pointing at `ExampleGrants_Program__c`, and assuming `ExampleGrants_Program__c` has an External ID field `External_Program_Id__c`, a record creation call looks like this:
 
 ```json
 {
-  "attributes": { "type": "GiveAGrant_Cycle__c" },
+  "attributes": { "type": "ExampleGrants_Cycle__c" },
   "External_Cycle_Id__c": "9001",
   "Program_Lookup__r": {
     "External_Program_Id__c": "4821"
@@ -173,9 +173,9 @@ Given a lookup field `GiveAGrant_Cycle__c.Program_Lookup__c` pointing at `GiveAG
 }
 ```
 
-That tells Salesforce: find the `GiveAGrant_Program__c` record where `External_Program_Id__c` equals `4821`, and point `Program_Lookup__c` at it, in the same call that creates the Cycle. No separate query, no stored Salesforce ID anywhere in the integrator's own database.
+That tells Salesforce: find the `ExampleGrants_Program__c` record where `External_Program_Id__c` equals `4821`, and point `Program_Lookup__c` at it, in the same call that creates the Cycle. No separate query, no stored Salesforce ID anywhere in the integrator's own database.
 
-A same-named field on the child object does **not** create this relationship. If `GiveAGrant_Cycle__c` happens to also have its own field called `External_Program_Id__c` for some unrelated reason, writing a matching value into it does nothing but store a number; only the actual lookup field, referenced by its relationship name, establishes the relationship. Two fields that happen to share a name across two objects are coincidence, not connection, a mistake worth watching for specifically because the error message it produces, a generic "required field missing," doesn't hint at the actual cause.
+A same-named field on the child object does **not** create this relationship. If `ExampleGrants_Cycle__c` happens to also have its own field called `External_Program_Id__c` for some unrelated reason, writing a matching value into it does nothing but store a number; only the actual lookup field, referenced by its relationship name, establishes the relationship. Two fields that happen to share a name across two objects are coincidence, not connection, a mistake worth watching for specifically because the error message it produces, a generic "required field missing," doesn't hint at the actual cause.
 
 ## The Recycle Bin Will Outlast Your Delete Button
 
@@ -217,12 +217,12 @@ sf project generate --name MyIntegrationPackage
 
 # Pull the configuration out of the source org
 sf project retrieve start --target-org SourceOrg --metadata \
-  CustomObject:GiveAGrant_Program__c \
-  CustomObject:GiveAGrant_Cycle__c \
-  CustomObject:GiveAGrant_Application__c \
-  PermissionSet:GiveAGrant_Platform_Access \
-  PermissionSet:GiveAGrant_API_Access \
-  Profile:"GiveAGrant Integration User"
+  CustomObject:ExampleGrants_Program__c \
+  CustomObject:ExampleGrants_Cycle__c \
+  CustomObject:ExampleGrants_Application__c \
+  PermissionSet:ExampleGrants_Platform_Access \
+  PermissionSet:ExampleGrants_API_Access \
+  Profile:"ExampleGrants Integration User"
 
 # Create the package, then a version
 sf package create --name "MyIntegration" --package-type Unlocked --path force-app --target-dev-hub DevHub
@@ -232,16 +232,16 @@ sf package version create --package "MyIntegration" --target-dev-hub DevHub --wa
 One retrieval gap is easy to miss and produces a confusing error. If any permission set references `tabSettings` for a custom object, and it almost certainly does if a human is meant to browse that object's records, those tab definitions are a **separate metadata type**, `CustomTab`, stored in its own `tabs` folder. Retrieving `CustomObject` and `PermissionSet` does not pull them along automatically. The package version create step then fails with something like:
 
 ```
-no CustomTab named GiveAGrant_Application__c found
+no CustomTab named ExampleGrants_Application__c found
 ```
 
 That error does not mean the tab needs to be created, it almost certainly already exists in the source org, which is exactly what let a human browse that object there in the first place. It means the local project is missing the component the permission set is referencing. The fix is to retrieve it explicitly:
 
 ```bash
 sf project retrieve start --target-org SourceOrg --metadata \
-  CustomTab:GiveAGrant_Program__c \
-  CustomTab:GiveAGrant_Cycle__c \
-  CustomTab:GiveAGrant_Application__c
+  CustomTab:ExampleGrants_Program__c \
+  CustomTab:ExampleGrants_Cycle__c \
+  CustomTab:ExampleGrants_Application__c
 ```
 
 Confirm what actually exists before assuming anything is missing: Setup, Quick Find "Tabs", the Custom Tabs section lists every tab in the org. If an object genuinely has no tab there, that's the one case where you'd need to create one before it can be retrieved or packaged, rather than simply widening the retrieve command.
