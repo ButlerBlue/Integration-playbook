@@ -1,0 +1,55 @@
+openapi: 3.0.3
+info:
+  title: Fictional downstream billing system — member sync API
+  version: "1.0.0"
+  description: >
+    Illustrative only. Describes the shape FakeDownstreamClient.upsert()
+    stands in for in this lab. No network call in this repository actually
+    hits an endpoint like this one.
+paths:
+  /v1/members/{external_id}:
+    put:
+      summary: Upsert a member's billing status
+      description: >
+        Idempotent by external_id: calling this twice with the same body
+        produces the same end state. The sync engine additionally
+        deduplicates by (external_id, version) before ever reaching this
+        call, since a real downstream system's own idempotency guarantee
+        is not something this client is entitled to assume without
+        verifying it against that system's own docs.
+      parameters:
+        - name: external_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./member.schema.json"
+      responses:
+        "200":
+          description: Accepted and applied.
+        "422":
+          description: >
+            Permanent validation failure (e.g. unrecognized billing_status,
+            malformed email). Maps to PermanentValidationError. Never
+            retried automatically; routed to quarantine instead.
+        "429":
+          description: >
+            Rate limited. Maps to TransientDownstreamError. Retried with
+            bounded backoff up to the engine's max_attempts.
+        "502":
+          description: >
+            Upstream/gateway failure at the downstream system. Maps to
+            TransientDownstreamError, same handling as 429.
+        "503":
+          description: >
+            Temporarily unavailable. Maps to TransientDownstreamError,
+            same handling as 429.
+components:
+  schemas:
+    Member:
+      $ref: "./member.schema.json"

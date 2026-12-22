@@ -1,0 +1,74 @@
+<svg viewBox="0 0 1000 760" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, 'Times New Roman', serif">
+  <title>One incremental sync run, step by step</title>
+  <desc>The scheduler calls the sync engine, which extracts a batch from the cursor's overlap window, then for each record resolves identity, maps status, and upserts to the downstream client with bounded retry on transient failure, logging every outcome and advancing the cursor only at the end of the run.</desc>
+  <rect width="1000" height="760" fill="#FFFFFF"/>
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333333"/>
+    </marker>
+  </defs>
+
+  <!-- Lifelines -->
+  <!-- x positions -->
+  <!-- Scheduler 90, Sync Engine 290, CRM Table 490, Downstream Client 690, Sync Log/Cursor 890 -->
+  <g font-size="13" font-weight="bold" fill="#17324D">
+    <rect x="30" y="15" width="120" height="40" rx="6" fill="#EAF2FB" stroke="#2C5C8F"/>
+    <text x="90" y="40" text-anchor="middle">Scheduler</text>
+    <rect x="220" y="15" width="140" height="40" rx="6" fill="#FCEFE0" stroke="#B5651D"/>
+    <text x="290" y="40" text-anchor="middle">Sync Engine</text>
+    <rect x="420" y="15" width="140" height="40" rx="6" fill="#EAF2FB" stroke="#2C5C8F"/>
+    <text x="490" y="40" text-anchor="middle">CRM Table</text>
+    <rect x="620" y="15" width="140" height="40" rx="6" fill="#EAF2FB" stroke="#2C5C8F"/>
+    <text x="690" y="40" text-anchor="middle">Downstream Client</text>
+    <rect x="820" y="15" width="150" height="40" rx="6" fill="#F3EAF7" stroke="#6B3FA0"/>
+    <text x="895" y="40" text-anchor="middle">Sync Log / Cursor</text>
+  </g>
+  <line x1="90" y1="55" x2="90" y2="730" stroke="#AAAAAA" stroke-dasharray="4,4"/>
+  <line x1="290" y1="55" x2="290" y2="730" stroke="#AAAAAA" stroke-dasharray="4,4"/>
+  <line x1="490" y1="55" x2="490" y2="730" stroke="#AAAAAA" stroke-dasharray="4,4"/>
+  <line x1="690" y1="55" x2="690" y2="730" stroke="#AAAAAA" stroke-dasharray="4,4"/>
+  <line x1="895" y1="55" x2="895" y2="730" stroke="#AAAAAA" stroke-dasharray="4,4"/>
+
+  <g font-size="12" fill="#222222">
+    <path d="M90,90 L290,90" stroke="#333" stroke-width="1.5" marker-end="url(#a2)"/>
+    <text x="100" y="84">run_sync()</text>
+
+    <path d="M290,120 L490,120" stroke="#333" stroke-width="1.5" marker-end="url(#a2)"/>
+    <text x="310" y="114">extract_batch(cursor − overlap)</text>
+    <path d="M490,150 L290,150" stroke="#333" stroke-width="1.5" marker-end="url(#a2)"/>
+    <text x="310" y="144">candidate records, ordered</text>
+
+    <rect x="260" y="175" width="660" height="430" rx="8" fill="none" stroke="#999" stroke-dasharray="6,4"/>
+    <text x="270" y="195" font-size="12" font-style="italic" fill="#555">loop — for each candidate record</text>
+
+    <path d="M290,225 L290,225" />
+    <text x="300" y="225" font-size="12" fill="#555">resolve_identity() — matched / linked-legacy / new / AMBIGUOUS</text>
+    <rect x="280" y="235" width="420" height="4" fill="none"/>
+
+    <text x="300" y="265" font-size="12" fill="#B23A3A">AMBIGUOUS or unmapped status → quarantine; continue to next record</text>
+
+    <text x="300" y="300" font-size="12" fill="#555">map_crm_to_downstream() — versioned status mapping</text>
+
+    <text x="300" y="330" font-size="12" fill="#555">version policy: incoming ≤ downstream source_version → skip (stale)</text>
+
+    <path d="M290,360 L690,360" stroke="#333" stroke-width="1.5" marker-end="url(#a2)"/>
+    <text x="310" y="354">upsert(mapped record)</text>
+
+    <rect x="320" y="375" width="620" height="110" rx="8" fill="none" stroke="#B5651D" stroke-dasharray="3,3"/>
+    <text x="330" y="393" font-size="12" font-style="italic" fill="#7A3E0E">alt — downstream response</text>
+    <text x="340" y="415" font-size="12" fill="#2C7A39">[success] → mark applied, record idempotency key</text>
+    <text x="340" y="438" font-size="12" fill="#B5651D">[transient: 429 / 5xx] → sleep(backoff), retry up to max_attempts</text>
+    <text x="340" y="461" font-size="12" fill="#B23A3A">[permanent: 422] → quarantine immediately, no retry</text>
+
+    <path d="M690,500 L895,500" stroke="#333" stroke-width="1.5" marker-end="url(#a2)"/>
+    <text x="700" y="494">log outcome (external_id, outcome, attempts — no personal fields)</text>
+
+    <text x="300" y="590" font-size="12" font-style="italic" fill="#555">end loop</text>
+
+    <path d="M290,650 L895,650" stroke="#333" stroke-width="1.5" marker-end="url(#a2)"/>
+    <text x="310" y="644">advance cursor to (max modified_at, external_id) seen this run</text>
+
+    <path d="M290,690 L90,690" stroke="#333" stroke-width="1.5" marker-end="url(#a2)"/>
+    <text x="100" y="684">SyncRunResult (applied / quarantined / skipped counts)</text>
+  </g>
+</svg>
