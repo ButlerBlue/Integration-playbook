@@ -20,14 +20,14 @@ This license exists for system-to-system integrations only, no UI login of any k
 
 ## External App Setup
 
-Modern Salesforce orgs create an External Client App rather than a legacy Connected App (new Connected App creation is now blocked by default on current platform versions). External Client Apps only support modern OAuth flows and default PKCE to on.
+Build every new integration as an External Client App, Salesforce's supported app record for integrations going forward. Salesforce restricts creating new Connected Apps by default as of Spring '26: existing Connected Apps keep running, but creating another one now needs a Support exception, so start every new integration on an External Client App. External Client Apps only support modern OAuth flows, default PKCE to on, and split configuration into two layers: application settings (protocol, callback URL, scopes) that define what the app is, and administrative policies (permitted users, IP restrictions, session and token lifetimes) that control how it's allowed to run in this org. The setup steps below follow that same split, application settings first, then policies.
 
 An API-only user can't complete a browser sign-in, so the flow for this user is Client Credentials (or JWT Bearer). Settings below that mention a callback URL or the web server flow only matter if the agreed flow has a browser step. Client Credentials gets switched on, with its run-as user, after the user exists; see [Turn On Client Credentials](#turn-on-client-credentials) below.
 
 1. Setup > External Client App Manager > New External Client App.
 2. Fill in the app name, API name, contact email, and a description identifying the integrator and what it connects to.
 3. Enable OAuth, set the callback URL to the integrator's actual redirect URI (never a placeholder or your own domain).
-4. Scope OAuth permissions to the minimum needed (basic API access, plus refresh token support only if the agreed flow actually uses one).
+4. Scope OAuth permissions to the minimum needed (basic API access, plus refresh token support only if the agreed flow actually uses one). Avoid the broad `Full` scope even to unblock early testing: it grants far more than almost any integration needs, and a scope set under deadline pressure has a way of outliving the deadline.
 5. Require a secret for the web server flow, and save.
 6. After saving, set: permitted users to admin-approved only, IP restrictions enforced if the integrator has stable egress IPs, a defined refresh token expiration and session timeout, and leave PKCE enabled (it only affects authorization-code-style flows and costs nothing otherwise).
 7. Copy the resulting client ID and secret and deliver them to the integrator over a secure credential-exchange channel, never email or chat.
