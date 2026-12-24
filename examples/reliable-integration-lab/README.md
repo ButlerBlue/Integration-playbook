@@ -87,7 +87,7 @@ cd examples/reliable-integration-lab
 python -m pytest tests/ -v
 ```
 
-All 20 tests pass against a fresh in-memory database per test; this
+All 24 tests pass against a fresh in-memory database per test; this
 is genuine output from this repository, not a transcribed claim:
 
 ```
@@ -99,6 +99,10 @@ tests/test_failures.py::test_transient_failure_exceeding_retry_budget_is_quarant
 tests/test_failures.py::test_permanent_validation_failure_is_quarantined_without_any_retry PASSED
 tests/test_failures.py::test_unmapped_status_is_quarantined_and_never_retried_against_downstream PASSED
 tests/test_failures.py::test_crash_after_write_before_checkpoint_is_safe_to_replay PASSED
+tests/test_failures.py::test_lost_response_after_write_is_not_sent_again[3] PASSED
+tests/test_failures.py::test_lost_response_after_write_is_not_sent_again[1] PASSED
+tests/test_failures.py::test_failed_send_keeps_the_legacy_row[plan0] PASSED
+tests/test_failures.py::test_failed_send_keeps_the_legacy_row[plan1] PASSED
 tests/test_idempotency.py::test_duplicate_event_is_skipped_not_reapplied PASSED
 tests/test_idempotency.py::test_full_sync_run_is_idempotent_across_two_runs_with_no_new_data PASSED
 tests/test_identity.py::test_new_record_has_no_downstream_row PASSED
@@ -112,7 +116,7 @@ tests/test_reconciliation.py::test_reconciliation_repair_mode_fixes_the_drift_an
 tests/test_reconciliation.py::test_reconciliation_flags_source_only_and_downstream_only_records PASSED
 tests/test_reconciliation.py::test_reconciliation_does_not_reflag_already_known_unmapped_status PASSED
 
-20 passed in 0.05s
+24 passed in 0.09s
 ```
 
 ## What's in here

@@ -147,12 +147,6 @@ def process_record(conn: sqlite3.Connection, client: FakeDownstreamClient,
         )
         return "skipped_stale"
 
-    if resolution.kind is ResolutionKind.LINKED_LEGACY_BY_EMAIL:
-        conn.execute(
-            "DELETE FROM downstream_members WHERE external_id IS NULL AND email = ?",
-            (member.email,),
-        )
-
     attempts = 0
     while True:
         attempts += 1
@@ -175,6 +169,13 @@ def process_record(conn: sqlite3.Connection, client: FakeDownstreamClient,
             _quarantine(conn, member.external_id, "permanent downstream validation failure", str(exc))
             _log(conn, correlation_id, member.external_id, "quarantined", attempts, str(exc))
             return "quarantined"
+
+    # Only after the write succeeds, so a failed send keeps the legacy row.
+    if resolution.kind is ResolutionKind.LINKED_LEGACY_BY_EMAIL:
+        conn.execute(
+            "DELETE FROM downstream_members WHERE external_id IS NULL AND email = ?",
+            (member.email,),
+        )
 
     conn.execute(
         """

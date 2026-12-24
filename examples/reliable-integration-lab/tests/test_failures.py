@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from conftest import insert_crm_member, make_member
+from conftest import insert_crm_member, insert_downstream_row, make_member
 
 from integration_lab import db
 from integration_lab.downstream_client import FakeDownstreamClient
@@ -119,3 +119,25 @@ def test_lost_response_after_write_is_not_sent_again(conn, max_attempts):
     assert conn.execute("SELECT COUNT(*) FROM quarantine").fetchone()[0] == 0
     assert process_record(conn, client, member, correlation_id="corr-2") == "skipped_duplicate"
     assert len(client.upserted) == 1
+
+
+@pytest.mark.parametrize("plan", [
+    {"mode": "permanent"},
+    {"mode": "transient", "fail_count": 10, "retry_after": 0},
+])
+def test_failed_send_keeps_the_legacy_row(conn, plan):
+    """A legacy row matched by email is only replaced once the downstream
+    write succeeds. A failed send must leave it where it was."""
+    member = make_member("EXT-905", email="legacy@example.test")
+    insert_crm_member(conn, member)
+    insert_downstream_row(conn, external_id=None, email="legacy@example.test",
+                          billing_status="active", updated_at="2026-01-01T00:00:00Z",
+                          source_version=0)
+    client = FakeDownstreamClient(failure_plan={"EXT-905": plan})
+
+    outcome = process_record(conn, client, member, correlation_id="corr-1")
+
+    assert outcome == "quarantined"
+    rows = conn.execute("SELECT external_id FROM downstream_members WHERE email = ?",
+                        ("legacy@example.test",)).fetchall()
+    assert [r["external_id"] for r in rows] == [None], "the legacy row must survive a failed send"
