@@ -160,6 +160,10 @@ def process_record(conn: sqlite3.Connection, client: FakeDownstreamClient,
             client.upsert(downstream_record)
             break
         except TransientDownstreamError as exc:
+            # A failed reply does not mean a failed write. Check before
+            # resending, and before quarantining on the last attempt.
+            if client.get(member.external_id) == downstream_record:
+                break
             if attempts >= max_attempts:
                 _quarantine(conn, member.external_id,
                             "transient downstream failure exceeded retry budget", str(exc))

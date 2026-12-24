@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import pytest
 from conftest import insert_crm_member, make_member
 
 from integration_lab import db
@@ -98,3 +99,23 @@ def test_crash_after_write_before_checkpoint_is_safe_to_replay(conn):
         "the cursor must now be advanced past both records, even though it "
         "was never persisted after the simulated crash"
     )
+
+
+@pytest.mark.parametrize("max_attempts", [3, 1])
+def test_lost_response_after_write_is_not_sent_again(conn, max_attempts):
+    """The downstream accepts the write but the reply never arrives. The
+    engine must confirm the write instead of sending it a second time,
+    including when that was the last attempt in the retry budget."""
+    member = make_member("EXT-904", email="lost@example.test")
+    insert_crm_member(conn, member)
+    client = FakeDownstreamClient(failure_plan={"EXT-904": {"mode": "lost_response"}})
+
+    outcome = process_record(conn, client, member, correlation_id="corr-1",
+                             max_attempts=max_attempts)
+
+    assert outcome == "applied"
+    assert len(client.upserted) == 1, "an accepted write must not be sent twice"
+    assert client.attempts_for("EXT-904") == 1
+    assert conn.execute("SELECT COUNT(*) FROM quarantine").fetchone()[0] == 0
+    assert process_record(conn, client, member, correlation_id="corr-2") == "skipped_duplicate"
+    assert len(client.upserted) == 1

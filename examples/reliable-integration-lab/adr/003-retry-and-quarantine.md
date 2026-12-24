@@ -38,6 +38,11 @@ silently (skip it with no record that anything was wrong).
   error itself when the downstream system provides one. A
   `PermanentValidationError` is quarantined on the first attempt,
   with no retry at all.
+- After a transient error, `process_record()` reads the downstream
+  record back before retrying or quarantining. If it already matches
+  what was sent, the write is treated as applied. This assumes the
+  downstream offers a consistent read by `external_id`; it does not
+  protect against a delayed write or a second concurrent writer.
 - An unmapped status (`MappingError`) and an ambiguous identity
   match are quarantined immediately, before any downstream call is
   attempted — they are never guessed into "probably still billable"

@@ -18,7 +18,9 @@ class FakeDownstreamClient:
         """failure_plan: {external_id: {"mode": "transient"|"permanent",
         "fail_count": N}}. A "transient" entry fails the first
         `fail_count` calls with TransientDownstreamError, then succeeds.
-        A "permanent" entry always raises PermanentValidationError.
+        A "permanent" entry always raises PermanentValidationError. A
+        "lost_response" entry accepts the first write, then raises
+        TransientDownstreamError as if the reply never arrived.
         """
         self._failure_plan = failure_plan or {}
         self._attempt_counts: dict[str, int] = {}
@@ -42,6 +44,19 @@ class FakeDownstreamClient:
                 )
 
         self.upserted.append(record)
+
+        # The write was accepted, but the first reply never reaches the caller.
+        if plan is not None and plan["mode"] == "lost_response" and attempts_so_far == 0:
+            raise TransientDownstreamError(
+                f"no response after write for {record.external_id}", retry_after=0.0
+            )
+
+    def get(self, external_id: str) -> DownstreamMember | None:
+        """Latest record the downstream holds for this ID, if any."""
+        for record in reversed(self.upserted):
+            if record.external_id == external_id:
+                return record
+        return None
 
     def attempts_for(self, external_id: str) -> int:
         return self._attempt_counts.get(external_id, 0)
