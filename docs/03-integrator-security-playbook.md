@@ -62,6 +62,23 @@ Work sequentially, each phase depends on the one before it. A scope that arrives
 
 For unattended data syncs, push back on authorization code and be specific why: refresh tokens are often single-use per writer, and an integrator running multiple workers will pass a single-process test and then break in production in a way that looks like a platform failure. If authorization code truly is required, the consent should be performed by the dedicated connector identity, never an administrator login, since the resulting token inherits whoever consented.
 
+## Checking What Another API Sends Back
+
+A response from a system you trust is still input. OWASP lists this as [API10:2023, Unsafe Consumption of APIs](https://owasp.org/API-Security/editions/2023/en/0xaa-unsafe-consumption-of-apis/). Skip it and bad data lands in your records looking like good data, often with no error to chase.
+
+This applies to code your team owns. For an integrator's code, ask these as questions for their QA; the responsibility line above still holds.
+
+| Check | What goes wrong without it |
+|---|---|
+| Call over TLS only | Data and credentials can be read or changed in transit |
+| Validate the fields, types, and allowed values before writing | A renamed field or new status value is saved as blank or wrong |
+| Read the result of each record, not just the HTTP status. Bulk and composite calls can return success for the request while individual records fail | Failed records are counted as synced |
+| Set a timeout, and cap response size and page count | One slow or runaway response stalls the whole run |
+| Do not follow redirects blindly; keep a list of expected hosts | A request and its data end up somewhere you did not choose |
+| Treat a missing reply as unknown: read the record back before resending | The same write happens twice |
+
+When a response fails a check, hold that record aside with the reason and keep the rest moving. Do not fill in a default.
+
 ## Handling Predictable Pushback
 
 Set the expectation once, warmly, and hold it consistently. Answering the same question twice teaches that your standards are negotiable, and every project after this one inherits that expectation.
