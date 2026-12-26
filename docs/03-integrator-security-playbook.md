@@ -64,20 +64,48 @@ For unattended data syncs, push back on authorization code and be specific why: 
 
 ## Checking What Another API Sends Back
 
-A response from a system you trust is still input. OWASP lists this as [API10:2023, Unsafe Consumption of APIs](https://owasp.org/API-Security/editions/2023/en/0xaa-unsafe-consumption-of-apis/). Skip it and bad data lands in your records looking like good data, often with no error to chase.
+- **What it is:** treating every response from another system as unverified input, and checking it before you use it or save it. OWASP lists the failure to do this as [API10:2023, Unsafe Consumption of APIs](https://owasp.org/API-Security/editions/2023/en/0xaa-unsafe-consumption-of-apis/).
+- **Why we do it:** a system you trust can still send back something wrong, changed, or incomplete. Without checks, bad data lands in your records looking like good data, often with no error to chase.
 
-This applies to code your team owns. For an integrator's code, ask these as questions for their QA; the responsibility line above still holds.
+### Who runs these checks
 
-| Check | What goes wrong without it |
-|---|---|
-| Call over TLS only | Data and credentials can be read or changed in transit |
-| Validate the fields, types, and allowed values before writing | A renamed field or new status value is saved as blank or wrong |
-| Read the result of each record, not just the HTTP status. Bulk and composite calls can return success for the request while individual records fail | Failed records are counted as synced |
-| Set a timeout, and cap response size and page count | One slow or runaway response stalls the whole run |
-| Do not follow redirects blindly; keep a list of expected hosts | A request and its data end up somewhere you did not choose |
-| Treat a missing reply as unknown: read the record back before resending | The same write happens twice |
+- **What it is:** your team runs them on code you own. For an integrator's code, ask them as questions for the integrator's QA.
+- **Why we do it:** the responsibility line above still holds. The integrator owns their connector logic, so you confirm they have an answer and do not debug it for them.
 
-When a response fails a check, hold that record aside with the reason and keep the rest moving. Do not fill in a default.
+### 1. Use TLS for every call
+
+- **What it is:** TLS (Transport Layer Security) is the protocol behind `https://`. It encrypts what two systems send each other, detects changes made on the way, and uses a certificate to prove which server answered. Use TLS 1.2 or later, and keep certificate checking on.
+- **Why we do it:** the call crosses networks you do not control. Without TLS, someone on the path can read the login token and the data, or change the reply before your code sees it. With certificate checking off, the traffic may be encrypted and still be going to an impostor.
+
+### 2. Validate before you write
+
+- **What it is:** comparing the fields, data types, and allowed values in a response against what you expect, before saving anything.
+- **Why we do it:** the other system can rename a field or add a status value, and it is then saved as blank or wrong.
+
+### 3. Check the result of every record
+
+- **What it is:** reading the success or error result for each record, not only the HTTP status of the whole request.
+- **Why we do it:** bulk and composite calls can report success for the request while individual records fail, so failed records get counted as synced.
+
+### 4. Set limits
+
+- **What it is:** a timeout on each call, a maximum response size, and a maximum number of pages.
+- **Why we do it:** one slow or endless response can stall the whole run.
+
+### 5. Control redirects
+
+- **What it is:** a redirect is a server telling your code to go to a different address. Follow it only when that address is on your list of expected hosts.
+- **Why we do it:** otherwise a request and its data can end up somewhere you did not choose.
+
+### 6. Treat no reply as unknown
+
+- **What it is:** when a call times out or drops, reading the record back before you send it again.
+- **Why we do it:** the first try may have worked, and sending it again would write it twice.
+
+### 7. Set aside what fails
+
+- **What it is:** holding a record that fails a check, with the reason it failed, while the rest keep moving. Do not fill in a default value.
+- **Why we do it:** one bad record should not stop the run, and a made up default looks like real data later.
 
 ## Handling Predictable Pushback
 
