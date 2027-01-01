@@ -22,6 +22,8 @@ More background on how I think about this work: [Portfolio](https://stephaniedla
 - **Retiring or changing an auth pattern?** Start with [Retiring the OAuth Implicit Flow](docs/12-retiring-oauth-implicit-flow.md) or [Moving from Refresh Tokens to Client Credentials](docs/23-refresh-token-to-client-credentials-cutover.md).
 - **Evaluating this as technical work, not just writing?** See the [Reliable Integration Lab](examples/reliable-integration-lab/): a runnable, fictional sync engine with its design decisions recorded as ADRs and a real (not fabricated) test run and reconciliation report.
 
+[![An integration's life in six stages: discover and design, secure and provision, implement and validate, operate and troubleshoot, change and retire, with lead and communicate running under all five](assets/lifecycle.svg)](#by-lifecycle-stage)
+
 Every guide below is organized by where it sits in an integration's life, from first request to retirement. The full list stays in one flat table underneath so nothing here breaks an existing link.
 
 ### By lifecycle stage

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 250" width="960" height="250" role="img" aria-labelledby="t d">
+  <title id="t">An integration's life, in six stages</title>
+  <desc id="d">Five stages in order: discover and design, secure and provision, implement and validate, operate and troubleshoot, change and retire. A sixth, lead and communicate, runs underneath all five.</desc>
+  <rect width="960" height="250" rx="14" fill="#140D1A"/>
+  <g font-family="Georgia, 'Times New Roman', serif" font-size="17" fill="#FFFFFF">
+    <g fill="none" stroke="#F03A8F" stroke-width="2">
+      <rect x="24" y="30" width="160" height="96" rx="10"/>
+      <rect x="212" y="30" width="160" height="96" rx="10"/>
+      <rect x="400" y="30" width="160" height="96" rx="10"/>
+      <rect x="588" y="30" width="160" height="96" rx="10"/>
+      <rect x="776" y="30" width="160" height="96" rx="10"/>
+    </g>
+    <g fill="#F03A8F">
+      <path d="M204 78 l-8 -6 v12 z"/>
+      <path d="M392 78 l-8 -6 v12 z"/>
+      <path d="M580 78 l-8 -6 v12 z"/>
+      <path d="M768 78 l-8 -6 v12 z"/>
+    </g>
+    <g stroke="#F03A8F" stroke-width="2"><line x1="186" y1="78" x2="200" y2="78"/><line x1="374" y1="78" x2="388" y2="78"/><line x1="562" y1="78" x2="576" y2="78"/><line x1="750" y1="78" x2="764" y2="78"/></g>
+    <text x="104" y="72" text-anchor="middle">Discover</text><text x="104" y="96" text-anchor="middle">and design</text>
+    <text x="292" y="72" text-anchor="middle">Secure</text><text x="292" y="96" text-anchor="middle">and provision</text>
+    <text x="480" y="72" text-anchor="middle">Implement</text><text x="480" y="96" text-anchor="middle">and validate</text>
+    <text x="668" y="72" text-anchor="middle">Operate and</text><text x="668" y="96" text-anchor="middle">troubleshoot</text>
+    <text x="856" y="72" text-anchor="middle">Change</text><text x="856" y="96" text-anchor="middle">and retire</text>
+  </g>
+  <rect x="24" y="156" width="912" height="54" rx="10" fill="none" stroke="#FFE066" stroke-width="2"/>
+  <text x="480" y="189" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" fill="#FFE066">Lead and communicate, at every stage</text>
+</svg>
